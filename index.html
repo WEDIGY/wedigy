@@ -48,7 +48,7 @@
     max-width: 1120px; margin: 0 auto; padding: 14px 20px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
   .brand strong { font-size: 20px; letter-spacing: -0.3px; color: var(--accent); }
   .brand span { font-size: 12px; color: var(--muted); }
   .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -268,7 +268,7 @@
 <body>
 <header>
   <div class="topbar">
-    <div class="brand">
+    <div class="brand" onclick="goHome()" title="첫 화면으로 이동">
       <strong>WEDIGY · 웨디지</strong>
       <span>쉬운 웨딩 견적 큐레이션 · 내 예산과 취향에 딱 맞는 웨딩홀 매칭</span>
     </div>
@@ -1098,6 +1098,15 @@ function deleteAdminStaff(staffId) {
   auth.staffList = auth.staffList.filter(s => s.id !== staffId);
   saveState();
   render();
+}
+
+function goHome() {
+  state.mode = "user";
+  state.step = 0;
+  state.editingVenueId = null;
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function goStep(step) {
