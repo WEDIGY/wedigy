@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>WEDIGY | 웨디지 — 쉬운 웨딩 견적 큐레이션</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --surface-2: #f5f1ec;
+    --ink: #1c1a18;
+    --muted: #6d665f;
+    --line: #e8e1d9;
+    --accent: #8f4a58;
+    --accent-2: #b6956c;
+    --accent-ink: #ffffff;
+    --accent-soft: #f8eef0;
+    --ok: #1f6f50;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --radius: 18px;
+    --shadow: 0 12px 36px rgba(42, 34, 28, 0.055);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(235, 219, 206, 0.42) 0%, rgba(250, 248, 245, 0) 42%),
+      radial-gradient(circle at 88% 8%, rgba(244, 226, 230, 0.36) 0%, rgba(250, 248, 245, 0) 38%),
+      linear-gradient(180deg, #fcfbf9 0%, #f7f3ee 55%, #f5f0ea 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 253, 251, 0.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(214, 202, 189, 0.65);
+  }
+  .topbar {
+    max-width: 1120px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand strong { font-size: 20px; letter-spacing: -0.3px; color: var(--accent); }
+  .brand span { font-size: 12px; color: var(--muted); }
+  .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--line); background: var(--surface);
+    padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: #c9c0b5; background: var(--surface-2); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(0.95); }
+  .btn.primary:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+
+  .hero {
+    margin: 24px 0 20px; padding: 32px 30px;
+    background:
+      radial-gradient(circle at 92% 18%, rgba(182, 149, 108, 0.12) 0%, transparent 45%),
+      linear-gradient(135deg, #ffffff 0%, #fcf8f5 55%, #f9f1f3 100%);
+    border: 1px solid #e5dcd2; border-radius: var(--radius);
+    box-shadow: 0 14px 40px rgba(45, 36, 30, 0.06);
+    position: relative;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(182, 149, 108, 0.22);
+    border-radius: 13px;
+    pointer-events: none;
+  }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .pill.neutral { background: var(--surface-2); color: var(--muted); }
+  .pill.partner { background: #e8f5ee; color: var(--ok); }
+  .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3.6vw, 32px); letter-spacing: -0.5px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 780px; }
+
+  .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .step-item {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; font-size: 13px; color: var(--muted); font-weight: 600; text-align: center;
+  }
+  .step-item.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .step-item.done { color: var(--ink); background: #fcfbfa; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .lead { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+  .field label small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 13.5px;
+  }
+  .field textarea { min-height: 68px; resize: vertical; }
+
+  .pill-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-chip {
+    border: 1px solid var(--line); background: #fcfbfa; padding: 10px 14px;
+    border-radius: 12px; font-size: 13px; font-weight: 600; transition: all .15s ease;
+  }
+  .choice-chip:hover { border-color: #c9c0b5; }
+  .choice-chip.selected {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  }
+  .notice-box {
+    background: #fbf8f5; border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 16px; font-size: 13px; color: var(--ink); margin-top: 8px;
+  }
+
+  .admin-section {
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    background: #fcfbfa;
+  }
+  .admin-section-title {
+    font-size: 13px; font-weight: 800; color: var(--accent); margin: 0 0 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .weight-box {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+    background: #fcfbfa;
+  }
+  .weight-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .weight-top strong { font-size: 15px; }
+  .weight-top small { color: var(--muted); display: block; font-size: 12px; }
+  .weight-controls { display: flex; align-items: center; gap: 12px; }
+  .weight-controls input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .weight-num { width: 72px; text-align: right; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; }
+  .sum-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-radius: 12px; background: var(--surface-2); margin-top: 14px; font-weight: 700;
+  }
+  .sum-ok { color: var(--ok); }
+  .sum-bad { color: var(--danger); }
+
+  .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .q-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; background: #fff; }
+  .q-meta { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .q-title { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+  .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+  .opt-btn {
+    text-align: left; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fcfbfa; font-size: 13px;
+  }
+  .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+  .venue-card {
+    border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    background: #fff;
+  }
+  .venue-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .total-score { font-size: 26px; font-weight: 800; color: var(--accent); }
+  .sub-scores {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0;
+  }
+  .sub-box { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; text-align: center; }
+  .sub-box small { display: block; font-size: 11px; color: var(--muted); }
+  .sub-box b { font-size: 14px; }
+  .reason-box {
+    background: #fbf8f5; border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 8px; font-size: 13px; margin: 10px 0;
+  }
+  .promo-banner {
+    background: #f0f9f4; border: 1px solid #cce7d8; color: #185a3f;
+    padding: 8px 12px; border-radius: 10px; font-size: 12.5px; margin-top: 8px;
+  }
+  .ad-note {
+    margin-top: 18px; padding: 14px 16px; border: 1px dashed #d6cfc6;
+    border-radius: 12px; background: #fcfbfa; font-size: 12px; color: var(--muted);
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+
+  .actions-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+
+  .ad-slot {
+    border: 1px dashed #d3c6b8;
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, #f7f2ec 100%);
+    border-radius: 15px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    position: relative;
+    transition: all .15s ease;
+  }
+  .ad-slot.tier-leaderboard { min-height: 96px; display: flex; flex-direction: column; justify-content: center; }
+  .ad-slot.tier-infeed { min-height: 112px; display: flex; flex-direction: column; justify-content: center; }
+  .ad-slot.tier-skyscraper { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ad-slot.tier-square { min-height: 165px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ad-tag-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 6px; font-size: 11px;
+  }
+  .ad-badge {
+    background: #eae2d9; color: #5b5248; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .ad-badge.sponsor { background: #e8f5ee; color: var(--ok); }
+  .ad-size-info { color: var(--muted); font-size: 11px; }
+  .ad-body {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .ad-body-text strong { display: block; font-size: 14px; color: var(--ink); }
+  .ad-body-text span { font-size: 12.5px; color: var(--muted); }
+  .ad-layout-split {
+    display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: stretch;
+  }
+  .side-ad-rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    height: 100%;
+    padding-bottom: 18px;
+  }
+  .side-ad-rail .ad-slot {
+    margin: 0;
+    flex: 1 1 auto;
+  }
+  @media (max-width: 920px) {
+    .ad-layout-split { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 820px) {
+    .stepper { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .sub-scores { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .sub-scores { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <strong>WEDIGY · 웨디지</strong>
+      <span>쉬운 웨딩 견적 큐레이션 · 내 예산과 취향에 딱 맞는 웨딩홀 매칭</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn sm" id="tabUserBtn" onclick="switchMode('user')">맞춤 추천</button>
+      <button class="btn sm" id="tabAdminBtn" onclick="switchMode('admin')">관리자(DB·견적·협약)</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <div class="badge-row">
+      <span class="pill">1단계: 니즈·예산 체급 진단</span>
+      <span class="pill neutral">6개 항목 · 24문항 정밀 평가</span>
+      <span class="pill neutral">중요도 100점 커스텀</span>
+      <span class="pill neutral">예산 미정 고객 지원</span>
+    </div>
+    <h1>복잡한 웨딩 견적은 덜고, 내 예산과 취향만 남긴 쉬운 웨딩 비교</h1>
+    <p><strong>WEDIGY(웨디지)</strong>는 가성비부터 하이엔드까지 예비부부의 예산 체급과 24가지 선호 조건을 정밀 분석해 가장 알맞은 웨딩홀과 견적 기준을 한눈에 제안합니다.</p>
+  </section>
+
+  <div id="topAdRoot"></div>
+  <div id="appRoot"></div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+const CATEGORIES = [
+  { key: "rental", name: "대관료", desc: "예식장 대여 비용 및 가격 적합성" },
+  { key: "meal", name: "식대", desc: "1인당 식사 예산 및 가격 적정성" },
+  { key: "food", name: "음식", desc: "음식 종류, 맛, 구성, 만족도" },
+  { key: "interior", name: "인테리어", desc: "홀 디자인, 분위기, 조명, 공간·연출" },
+  { key: "parking", name: "주차", desc: "주차 공간, 무료 시간, 혼잡도" },
+  { key: "transport", name: "교통", desc: "대중교통, 주요 역·버스 접근성, 위치" }
+];
+
+// 1단계: 설문 시작 전 기본 니즈·예산 체급 파악 옵션 ('예상 견적 없음' 포함)
+const PRE_NEEDS = {
+  totalBudget: [
+    { id: "none", label: "예상 견적 없음 (아직 잘 모르겠어요)", targetMan: null },
+    { id: "u1500", label: "1,500만 원 미만", targetMan: 1300 },
+    { id: "1500_2000", label: "1,500만 ~ 2,000만 원대", targetMan: 1750 },
+    { id: "2000_2500", label: "2,000만 ~ 2,500만 원대", targetMan: 2250 },
+    { id: "o2500", label: "2,500만 원 이상 (여유 있는 예산)", targetMan: 2800 }
+  ],
+  rentalBudget: [
+    { id: "none", label: "예상 대관료 미정", targetMan: null },
+    { id: "u300", label: "300만 원 미만", targetMan: 200 },
+    { id: "300_500", label: "300만 ~ 500만 원대", targetMan: 400 },
+    { id: "500_1000", label: "500만 ~ 1,000만 원 미만", targetMan: 750 },
+    { id: "o1000", label: "1,000만 원 이상 (하이엔드 홀)", targetMan: 1100 }
+  ],
+  mealBudget: [
+    { id: "none", label: "예상 식대 미정", targetWon: null },
+    { id: "u5", label: "5만 원대 이하", targetWon: 52000 },
+    { id: "6", label: "6만 원대", targetWon: 63000 },
+    { id: "o7", label: "7만 원 이상 (호텔·프리미엄 식사)", targetWon: 75000 }
+  ],
+  guaranteeCount: [
+    { id: "none", label: "보증인원 미정", guests: null },
+    { id: "150", label: "150명 이하", guests: 150 },
+    { id: "200", label: "200명 기준", guests: 200 },
+    { id: "250", label: "250명 기준", guests: 250 },
+    { id: "300", label: "300명 이상", guests: 300 }
+  ],
+  dayType: [
+    { id: "sat", label: "토요일" },
+    { id: "sun", label: "일요일" }
+  ]
+};
+
+// 6개 평가 분야 × 4문항 = 24문항
+const QUESTIONS = [
+  // 1. 대관료 (1~4)
+  { id: 1, cat: "rental", q: "대관료 지출 시 가장 중요하게 생각하는 기준은 무엇인가요?", opts: ["무조건 가장 저렴한 대관료", "가성비 중심(합리적 수준)", "적정 예산 내 균형", "퀄리티가 받쳐주면 높은 대관료 수용", "금액 무관 최상급 홀 공간 우선"] },
+  { id: 2, cat: "rental", q: "희망 대관료 수준을 소폭 넘더라도 홀 컨디션이 월등하면 선택하실 건가요?", opts: ["전혀 불가(예산 엄수)", "소폭 초과만 가능", "조건 보고 결정", "유동적으로 수용 가능", "컨디션 우선으로 적극 수용"] },
+  { id: 3, cat: "rental", q: "기본 포함 항목(연출·원판·폐백 등)이 넓을수록 대관료 지출 의향이 커지나요?", opts: ["별도 항목 직접 선택 선호", "거의 영향 없음", "보통 수준 반영", "포함 항목 많으면 유리", "기본 포함 구성 매우 선호"] },
+  { id: 4, cat: "rental", q: "할인·프로모션 적용 조건이 단순하고 명확한 구성을 선호하나요?", opts: ["상관없음", "약간 유리하면 좋음", "보통", "조건 단순한 쪽 선호", "명확하고 단순한 혜택 필수"] },
+
+  // 2. 식대 (5~8)
+  { id: 5, cat: "meal", q: "1인당 희망 식대 금액대를 선택해 주세요.", opts: ["4만 원대 이하", "5만 원대", "6만 원대", "7만 원대", "8만 원 이상"] },
+  { id: 6, cat: "meal", q: "보증인원 변동에 따른 식대 총액 부담을 얼마나 민감하게 보시나요?", opts: ["거의 민감하지 않음", "약간 민감", "보통", "꽤 민감한 편", "매우 민감(총액 중요)"] },
+  { id: 7, cat: "meal", q: "식대가 높더라도 하객들에게 '밥이 훌륭하다'는 평가를 듣는 것이 중요한가요?", opts: ["식대 낮추는 것이 우선", "적당하면 됨", "균형 중시", "중요한 편", "매우 중요(식사 대접 최우선)"] },
+  { id: 8, cat: "meal", q: "주류·음료 포함 여부나 추가 정산 여부에 대해 어떻게 생각하시나요?", opts: ["상관없음", "무료 포함이면 좋음", "보통", "추가 정산 리스크 줄이고 싶음", "주류·음료 조건 명확 필수"] },
+
+  // 3. 음식 (9~12)
+  { id: 9, cat: "food", q: "선호하는 연회 식사 형태는 무엇인가요?", opts: ["코스 요리 위주", "세미 뷔페/혼합", "일반 뷔페 위주", "다양한 핫·콜드 뷔페", "하객 취향 폭넓은 연회"] },
+  { id: 10, cat: "food", q: "하객 만족도를 결정짓는 가장 큰 음식 요소는 무엇이라고 보시나요?", opts: ["메뉴 가짓수/다양성", "식재료 신선도", "조리 맛·간", "배식 동선·속도", "전반적 조화(맛·구성·동선)"] },
+  { id: 11, cat: "food", q: "어르신 및 타 지역 하객을 위한 한식·보양·따뜻한 메뉴 비중이 중요한가요?", opts: ["중요하지 않음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 12, cat: "food", q: "연회장 좌석 여유와 음식 제공 동선(혼잡도)이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(쾌적함 필수)"] },
+
+  // 4. 인테리어 (13~16)
+  { id: 13, cat: "interior", q: "원하는 주된 홀 분위기(스타일)는 무엇인가요?", opts: ["어두운 홀(호텔식·조명 집중)", "밝은 홀(화이트톤·화사함)", "야외/가든 느낌", "모던/미니멀 세련됨", "상관없음"] },
+  { id: 14, cat: "interior", q: "버진로드 길이·폭과 천장 높이, 홀 개방감의 중요도는 어느 정도인가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요(웅장·개방감 중시)"] },
+  { id: 15, cat: "interior", q: "꽃장식(생화/연출), 조명·샹들리에 등 시각적 연출 요소가 중요한가요?", opts: ["간결해도 괜찮음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 16, cat: "interior", q: "신부대기실·로비·폐백실 등 부대공간 분위기와 동선은 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+
+  // 5. 주차 (17~20)
+  { id: 17, cat: "parking", q: "자차 이용 하객 비중이 어느 정도일 것으로 예상되나요?", opts: ["20% 미만", "20~40%", "40~60%", "60~80%", "80% 이상(대부분 자차)"] },
+  { id: 18, cat: "parking", q: "예식 시간대(주말 피크 타임) 주차 혼잡도 대응이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 19, cat: "parking", q: "무료 주차 시간과 주차장~예식홀 이동 거리는 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 20, cat: "parking", q: "주차 안내 인력·발렛/추가 주차장 확보 여부가 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+
+  // 6. 교통 (21~24)
+  { id: 21, cat: "transport", q: "타 지역(KTX/고속버스/시외)에서 오는 하객 비중은 어느 정도인가요?", opts: ["거의 없음", "소수(10~20%)", "보통(20~40%)", "많은 편(40~60%)", "매우 많음(60% 이상)"] },
+  { id: 22, cat: "transport", q: "주요 역·터미널·간선도로에서의 접근성이 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 23, cat: "transport", q: "시내버스·대중교통 노선 편의성은 얼마나 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] },
+  { id: 24, cat: "transport", q: "초행길 하객이 찾기 쉬운 위치·인지도·진입로 편의성이 중요한가요?", opts: ["상관없음", "약간 중요", "보통", "중요한 편", "매우 중요"] }
+];
+
+// 상세 관리자 데이터 구조(전주 실제 상담 데이터 기반 + 호텔급/가성비급 체급 구분)
+const INITIAL_VENUES = [
+  // 1. 더메이 호텔
+  {
+    id: "v-themay-m",
+    region: "전주",
+    name: "더메이 호텔",
+    hallName: "Majestic Ballroom (M)",
+    tierGrade: "하이엔드·호텔급",
+    address: "전북 전주시",
+    floor: "호텔 메인홀",
+    minGuarantee: 200,
+    maxCapacity: 300,
+    interiorStyle: "고급스럽고 웅장한 분위기",
+    ceilingLevel: 5,
+    virginRoadLevel: 5,
+    freshFlower: true,
+    foodType: "뷔페",
+    foodScore: 5,
+    parkingSpaces: 1300,
+    freeParkingHours: 3,
+    transitLevel: 4,
+    includeSummary: "홀대관·웨딩장식·연출·혼구용품·원판사진·컨시어지·전문사회자 기본 포함 (당일혜택: 소주/맥주/음료·VIP룸·플라워샤워·포토테이블·폐백실 무료)",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 950,
+      samedayRentalFee: 750,
+      mealPriceAdult: 82000,
+      drinkIncluded: "기본 별도 / 당일계약 시 소주·맥주·음료 서비스",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "비수기·특정일 프로모션 (200명 기준)",
+      promoDiscountRental: 100,
+      promoDiscountMeal: 10000,
+      promoBenefitText: "당일 계약 시 음주류 무료 및 VIP룸·플라워샤워·포토테이블·폐백실(총 140만 원 상당) 무료",
+      promoValidUntil: "2027-08-31",
+      adminMemo: "2027년 리모델링 예정. 시간대별 보증: 10:30/15:10/16:20/17:30(200명), 14:00(250명), 11:40/12:50(300명). 기본 950만/식대 82,000원(소인 38,000원), 프로모션 대관 650~850만/식대 62,000~72,000원. 계약금 50만 원, 제휴: 해당화 한복 30만 바우처 2매."
+    }
+  },
+  {
+    id: "v-themay-g",
+    region: "전주",
+    name: "더메이 호텔",
+    hallName: "Grand Ballroom (G)",
+    tierGrade: "하이엔드·호텔급",
+    address: "전북 전주시",
+    floor: "호텔 그랜드홀",
+    minGuarantee: 200,
+    maxCapacity: 300,
+    interiorStyle: "고급스럽고 웅장한 분위기",
+    ceilingLevel: 5,
+    virginRoadLevel: 5,
+    freshFlower: true,
+    foodType: "뷔페",
+    foodScore: 5,
+    parkingSpaces: 1300,
+    freeParkingHours: 3,
+    transitLevel: 4,
+    includeSummary: "홀대관·웨딩장식·연출·혼구용품·원판사진·컨시어지·전문사회자 기본 포함 (당일혜택: 음주류·VIP룸·플라워샤워·포토테이블·폐백실 무료)",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 950,
+      samedayRentalFee: 750,
+      mealPriceAdult: 82000,
+      drinkIncluded: "기본 별도 / 당일계약 시 소주·맥주·음료 서비스",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "비수기·특정일 프로모션 (200명 기준)",
+      promoDiscountRental: 100,
+      promoDiscountMeal: 10000,
+      promoBenefitText: "당일 계약 시 음주류 무료 및 VIP룸·플라워샤워·포토테이블·폐백실 무료",
+      promoValidUntil: "2027-08-31",
+      adminMemo: "2027년 리모델링 예정. 시간대별 보증: 11:00/12:10/13:20(300명), 14:30(250명), 15:40/16:50/18:00(200명). 기본 950만/식대 82,000원, 프로모션 대관 650~850만/식대 62,000~72,000원."
+    }
+  },
+
+  // 2. 더웨스턴헤라
+  {
+    id: "v-westernhera-2f",
+    region: "전주",
+    name: "더웨스턴헤라",
+    hallName: "2F 그랜드볼룸홀",
+    tierGrade: "프리미엄·컨벤션급",
+    address: "전북 전주시",
+    floor: "2층",
+    minGuarantee: 250,
+    maxCapacity: 350,
+    interiorStyle: "어두운 홀(호텔식·조명 집중)",
+    ceilingLevel: 4,
+    virginRoadLevel: 4,
+    freshFlower: false,
+    foodType: "뷔페",
+    foodScore: 4,
+    parkingSpaces: 1000,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "혼구용품·웨딩연출(실크플라워·특수음향/조명·LED씨어터)·본식원판(8컷 3권)·폐백실/의상 기본 포함",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 900,
+      samedayRentalFee: 800,
+      mealPriceAdult: 64000,
+      drinkIncluded: "조건별 상이",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "제휴업체(청담스토리·씨앤엘) 진행 시 대관료 100만 원 차등",
+      promoDiscountRental: 50,
+      promoDiscountMeal: 2000,
+      promoBenefitText: "제휴업체(청담스토리·씨앤엘) 진행 시 대관료 100만 원 우대, 비수기 7월 첫타임(10:50) 보증 150명 조정",
+      promoValidUntil: "2027-07-31",
+      adminMemo: "VAT포함 대관료: 메인(10:50/12:10/13:30, 300명) 제휴800만/미제휴900만, 사이드(14:50/16:10, 250명) 제휴700만/미제휴800만, 일요사이드 제휴600만/미제휴700만. 식대 뷔페 성인64,000원(7월 당일혜택 현금61,000/카드62,000원), 소인30,000원, 코스110,000원."
+    }
+  },
+  {
+    id: "v-westernhera-3f",
+    region: "전주",
+    name: "더웨스턴헤라",
+    hallName: "3F 로얄그레이스가든홀",
+    tierGrade: "하이엔드·호텔급",
+    address: "전북 전주시",
+    floor: "3층",
+    minGuarantee: 250,
+    maxCapacity: 400,
+    interiorStyle: "야외/가든 느낌",
+    ceilingLevel: 5,
+    virginRoadLevel: 4,
+    freshFlower: false,
+    foodType: "뷔페",
+    foodScore: 4,
+    parkingSpaces: 1000,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "혼구용품·웨딩연출(실크플라워·특수음향/조명·LED씨어터)·본식원판(8컷 3권)·폐백실/의상 기본 포함",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 1100,
+      samedayRentalFee: 900,
+      mealPriceAdult: 64000,
+      drinkIncluded: "조건별 상이",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "비수기(7월) 당일 계약 혜택",
+      promoDiscountRental: 50,
+      promoDiscountMeal: 2000,
+      promoBenefitText: "당일 계약 시 메인타임 대관료 50만 원 할인 및 식대 할인(현금 61,000원 / 카드 62,000원)",
+      promoValidUntil: "2027-07-31",
+      adminMemo: "VAT포함 대관료: 메인(11:50/13:10, 300명) 제휴1,000만/미제휴1,100만, (10:30/14:30) 제휴900만/미제휴1,000만, 사이드(15:50/17:00, 250명) 제휴800만/미제휴900만. 7월 비수기 첫타임(10:30) 보증 200명 조정."
+    }
+  },
+
+  // 3. 그랜드 힐스턴 (인쇄 기본 견적 기준)
+  {
+    id: "v-grandhill-5f",
+    region: "전주",
+    name: "그랜드 힐스턴",
+    hallName: "신관 5F 그레이스홀",
+    tierGrade: "프리미엄·컨벤션급",
+    address: "전북 전주시 완산구 서곡5길 22-5",
+    floor: "신관 5층",
+    minGuarantee: 200,
+    maxCapacity: 320,
+    interiorStyle: "어두운 홀(호텔식·조명 집중)",
+    ceilingLevel: 4,
+    virginRoadLevel: 4,
+    freshFlower: true,
+    foodType: "코스",
+    foodScore: 4,
+    parkingSpaces: 500,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "생화+조화장식(홀·신부대기실·포토테이블)·특수음향/조명/빔/LED·오퍼레이터·폐백실(의상/용품)·혼구용품·원판(8P 3권) 기본 포함",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 870,
+      samedayRentalFee: 870,
+      mealPriceAdult: 67000,
+      drinkIncluded: "음주류 별도 (맥주/소주 5,000원, 음료 4,000원)",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "",
+      promoDiscountRental: 0,
+      promoDiscountMeal: 0,
+      promoBenefitText: "",
+      promoValidUntil: "",
+      adminMemo: "인쇄 기본 견적 기준: 판매가 870만 원, 기본 식사보증 200명, 한상차림 대인 67,000원 / 소인(4~6세) 32,000원. 선택(VAT별도): 예도(2인) 38만, 여혼주H/M 20만, 남혼주H/M 7만, 혼주한복 35만."
+    }
+  },
+  {
+    id: "v-grandhill-3f",
+    region: "전주",
+    name: "그랜드 힐스턴",
+    hallName: "신관 3F 세인트홀",
+    tierGrade: "프리미엄·컨벤션급",
+    address: "전북 전주시 완산구 서곡5길 22-5",
+    floor: "신관 3층",
+    minGuarantee: 200,
+    maxCapacity: 300,
+    interiorStyle: "어두운 홀(호텔식·조명 집중)",
+    ceilingLevel: 4,
+    virginRoadLevel: 4,
+    freshFlower: true,
+    foodType: "코스",
+    foodScore: 4,
+    parkingSpaces: 500,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "생화+조화장식·특수음향/조명/빔/LED·오퍼레이터·폐백실(의상/용품)·혼구용품·원판(8P 3권) 기본 포함",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 770,
+      samedayRentalFee: 770,
+      mealPriceAdult: 67000,
+      drinkIncluded: "음주류 별도 (맥주/소주 5,000원, 음료 4,000원)",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "",
+      promoDiscountRental: 0,
+      promoDiscountMeal: 0,
+      promoBenefitText: "",
+      promoValidUntil: "",
+      adminMemo: "인쇄 기본 견적 기준: 판매가 770만 원, 기본 식사보증 200명, 한상차림 대인 67,000원 / 소인 32,000원."
+    }
+  },
+  {
+    id: "v-grandhill-2f",
+    region: "전주",
+    name: "그랜드 힐스턴",
+    hallName: "본관 2F 스텔라홀",
+    tierGrade: "표준·균형급",
+    address: "전북 전주시 완산구 서곡5길 22-5",
+    floor: "본관 2층",
+    minGuarantee: 200,
+    maxCapacity: 250,
+    interiorStyle: "밝은 홀(화이트톤·화사함)",
+    ceilingLevel: 3,
+    virginRoadLevel: 3,
+    freshFlower: true,
+    foodType: "코스",
+    foodScore: 4,
+    parkingSpaces: 500,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "생화+조화장식·특수음향/조명/빔/LED·오퍼레이터·폐백실(의상/용품)·혼구용품·원판(8P 3권) 기본 포함",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 350,
+      samedayRentalFee: 350,
+      mealPriceAdult: 67000,
+      drinkIncluded: "음주류 별도 (맥주/소주 5,000원, 음료 4,000원)",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "",
+      promoDiscountRental: 0,
+      promoDiscountMeal: 0,
+      promoBenefitText: "",
+      promoValidUntil: "",
+      adminMemo: "인쇄 기본 견적 기준: 본관 2F 스텔라홀 판매가 350만 원, 기본 식사보증 200명, 한상차림 대인 67,000원."
+    }
+  },
+
+  // 4. 아름다운웨딩홀
+  {
+    id: "v-areumdaun-1f",
+    region: "전주",
+    name: "아름다운웨딩홀",
+    hallName: "1F 비스타홀 · 펠리시타홀",
+    tierGrade: "표준·균형급",
+    address: "전북 전주시",
+    floor: "1층",
+    minGuarantee: 200,
+    maxCapacity: 280,
+    interiorStyle: "밝은 홀(화이트톤·화사함)",
+    ceilingLevel: 3,
+    virginRoadLevel: 3,
+    freshFlower: false,
+    foodType: "뷔페",
+    foodScore: 3,
+    parkingSpaces: 900,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "홀 기본 대관 (당일 계약 시 혼구용품·본식 원판 6장 3권 무료 서비스, 음료·주류 무료)",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 350,
+      samedayRentalFee: 250,
+      mealPriceAdult: 59000,
+      drinkIncluded: "음료 및 주류 무료",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "8월 비수기 및 당일 계약 프로모션",
+      promoDiscountRental: 40,
+      promoDiscountMeal: 4000,
+      promoBenefitText: "당일 계약 시 혼구용품·본식원판 무료, 스냅·비디오 각 15만 원 할인, 제휴업체 이용 시 40만 원 추가 할인",
+      promoValidUntil: "2027-08-31",
+      adminMemo: "1층 비스타/펠리시타: 기본 350만(보증 200명) → 비수기/당일 250만. 식대 기본 59,000원 → 당일 카드 55,000원 / 현금 54,000원, 소인 35,000원, 유치원생 무료. 예식도우미 별도 35만. 제휴: 시집가는날, 모니카블랑(동감), 마리힌, 라망."
+    }
+  },
+  {
+    id: "v-areumdaun-2f",
+    region: "전주",
+    name: "아름다운웨딩홀",
+    hallName: "2F 피에스타홀 · 컨벤션홀",
+    tierGrade: "표준·균형급",
+    address: "전북 전주시",
+    floor: "2층",
+    minGuarantee: 200,
+    maxCapacity: 320,
+    interiorStyle: "어두운 홀(호텔식·조명 집중)",
+    ceilingLevel: 4,
+    virginRoadLevel: 4,
+    freshFlower: false,
+    foodType: "뷔페",
+    foodScore: 3,
+    parkingSpaces: 900,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "홀 기본 대관 (당일 계약 시 혼구용품·본식 원판 6장 3권 무료 서비스, 음료·주류 무료)",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 390,
+      samedayRentalFee: 290,
+      mealPriceAdult: 59000,
+      drinkIncluded: "음료 및 주류 무료",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "8월 비수기 및 당일 계약 프로모션 (피에스타홀 기준)",
+      promoDiscountRental: 40,
+      promoDiscountMeal: 4000,
+      promoBenefitText: "당일 계약 시 보증 200명 조정, 혼구용품·본식원판 무료, 스냅·비디오 각 15만 원 할인",
+      promoValidUntil: "2027-08-31",
+      adminMemo: "2층 피에스타/컨벤션: 기본 390만(보증 250명) → 비수기/당일 290만(보증 200명 조정), 제휴업체 추가 이용 시 40만 원 추가 할인. 식대 기본 59,000원 → 카드 55,000원 / 현금 54,000원."
+    }
+  },
+
+  // 5. 알펜시아 웨딩 컨벤션 (인쇄 기본 견적 기준)
+  {
+    id: "v-alpensia-4f",
+    region: "전주",
+    name: "알펜시아 웨딩 컨벤션",
+    hallName: "4F 컨벤션홀",
+    tierGrade: "실속·가성비급",
+    address: "전북 전주시",
+    floor: "4층",
+    minGuarantee: 200,
+    maxCapacity: 300,
+    interiorStyle: "모던/미니멀 세련됨",
+    ceilingLevel: 3,
+    virginRoadLevel: 3,
+    freshFlower: false,
+    foodType: "뷔페",
+    foodScore: 3,
+    parkingSpaces: 500,
+    freeParkingHours: 3,
+    transitLevel: 3,
+    includeSummary: "예식홀 사용료·혼구용품·웨딩연출 기본 포함 (원판사진 8P 3권 50만 원 별도, 음주류 식대 포함)",
+    lastVerified: "2026-12-16",
+    adminPrivate: {
+      baseRentalFee: 200,
+      samedayRentalFee: 200,
+      mealPriceAdult: 48000,
+      drinkIncluded: "음주류 포함",
+      isPartnerContract: false,
+      promoActive: false,
+      promoTitle: "",
+      promoDiscountRental: 0,
+      promoDiscountMeal: 0,
+      promoBenefitText: "",
+      promoValidUntil: "",
+      adminMemo: "인쇄 기본 견적 기준: 대관료 200만 원(혼구용품·웨딩연출 포함), 원판사진(8P 3권) 50만 원, 식대 48,000원(음주류 포함), 연회 최소 200명 이상. 토탈패키지 A 250만 / B 330만(헬퍼비 별도). 선택: 사회자 30만, 비디오4K 70만, 스냅 55만, 혼주H/M 남 7만/여 18만."
+    }
+  }
+];
+
+const STORAGE_KEY = "wedigy_state_v13";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    mode: "user",
+    step: 0,
+    regionFilter: "전주",
+    preNeeds: {
+      totalBudget: "none",
+      rentalBudget: "none",
+      mealBudget: "none",
+      guaranteeCount: "none",
+      dayType: "sat"
+    },
+    activeCatTab: "all",
+    editingVenueId: null,
+    weights: { rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 },
+    answers: {},
+    compareIds: [],
+    venues: INITIAL_VENUES,
+    adminAuth: {
+      enabled: true,
+      pin: "0224",
+      unlocked: false,
+      staffList: []
+    }
+  };
+}
+
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+
+const DEFAULT_AD_SLOTS = [
+  {
+    id: "slot-top-banner",
+    slotName: "상단 메인 리더보드 배너",
+    sizeSpec: "970×90 / 728×90 (최상단 가로형)",
+    monthlyPriceMan: 80,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "프리미엄 스폰서"
+  },
+  {
+    id: "slot-mid-leaderboard",
+    slotName: "설문·단계 하단 가로 배너",
+    sizeSpec: "728×90 (본문 하단 가로형)",
+    monthlyPriceMan: 45,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "제휴 안내"
+  },
+  {
+    id: "slot-result-infeed-1",
+    slotName: "추천 결과 1차 인피드 배너 (TOP 1~2 사이)",
+    sizeSpec: "728×120 (최상위 인피드 구좌)",
+    monthlyPriceMan: 65,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "웨딩 제휴 특전"
+  },
+  {
+    id: "slot-result-infeed-2",
+    slotName: "추천 결과 2차 인피드 배너 (TOP 3~4 사이)",
+    sizeSpec: "728×120 (중간 인피드 구좌)",
+    monthlyPriceMan: 50,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "파트너 혜택"
+  },
+  {
+    id: "slot-side-skyscraper",
+    slotName: "우측 사이드 상단 세로 배너",
+    sizeSpec: "250×400 (우측 스카이스크래퍼 1)",
+    monthlyPriceMan: 50,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "지역 파트너"
+  },
+  {
+    id: "slot-side-square-1",
+    slotName: "우측 사이드 중단 카드 배너",
+    sizeSpec: "250×250 (우측 정사각형 2)",
+    monthlyPriceMan: 35,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "스드메·한복 제휴"
+  },
+  {
+    id: "slot-side-square-2",
+    slotName: "우측 사이드 3단 카드 배너",
+    sizeSpec: "250×250 (우측 정사각형 3)",
+    monthlyPriceMan: 30,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "예물·허니문 제휴"
+  },
+  {
+    id: "slot-side-square-3",
+    slotName: "우측 사이드 4단 카드 배너",
+    sizeSpec: "250×250 (우측 정사각형 4)",
+    monthlyPriceMan: 25,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "가전·혼수 제휴"
+  },
+  {
+    id: "slot-side-tall-bottom",
+    slotName: "우측 사이드 최하단 연장 배너 (스크롤 끝 지점)",
+    sizeSpec: "250×360 (스크롤 끝단까지 자동 확장)",
+    monthlyPriceMan: 25,
+    mode: "adsense",
+    adsenseClient: "",
+    adsenseSlotId: "",
+    sponsorName: "",
+    sponsorTitle: "",
+    sponsorDesc: "",
+    sponsorUrl: "",
+    sponsorBadge: "웨딩 패키지 제휴"
+  }
+];
+
+function getAdSlots() {
+  if (!state.adSlots || !Array.isArray(state.adSlots) || !state.adSlots.length) {
+    state.adSlots = JSON.parse(JSON.stringify(DEFAULT_AD_SLOTS));
+  } else {
+    DEFAULT_AD_SLOTS.forEach(def => {
+      if (!state.adSlots.some(s => s.id === def.id)) {
+        state.adSlots.push(JSON.parse(JSON.stringify(def)));
+      }
+    });
+  }
+  return state.adSlots;
+}
+
+function renderAdSlot(slotId, layoutClass = "tier-leaderboard") {
+  const slot = getAdSlots().find(s => s.id === slotId);
+  if (!slot) return "";
+
+  if (slot.mode === "direct" && (slot.sponsorName || slot.sponsorTitle)) {
+    const hrefAttr = slot.sponsorUrl ? `href="${slot.sponsorUrl}" target="_blank" rel="noopener"` : "";
+    return `
+      <div class="ad-slot ${layoutClass}" style="border-style:solid;border-color:#cfe2d8;background:linear-gradient(135deg,#ffffff 0%,#f2f9f5 100%)">
+        <div class="ad-tag-row">
+          <span class="ad-badge sponsor">${slot.sponsorBadge || "제휴 스폰서"} · ${slot.sponsorName}</span>
+          <span class="ad-size-info">${slot.sizeSpec}</span>
+        </div>
+        <div class="ad-body">
+          <div class="ad-body-text">
+            <strong>${slot.sponsorTitle}</strong>
+            <span>${slot.sponsorDesc || "WEDIGY(웨디지) 제휴 파트너 혜택 안내"}</span>
+          </div>
+          ${slot.sponsorUrl ? `<a class="btn sm primary" ${hrefAttr} style="text-decoration:none">혜택 자세히 보기 →</a>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  const hasRealAdsense = slot.adsenseClient && slot.adsenseSlotId;
+  return `
+    <div class="ad-slot ${layoutClass}">
+      <div class="ad-tag-row">
+        <span class="ad-badge">AD · Google AdSense (${slot.slotName})</span>
+        <span class="ad-size-info">규격: ${slot.sizeSpec} · 제휴 전환 시 월 ${slot.monthlyPriceMan}만 원 구좌</span>
+      </div>
+      ${hasRealAdsense ? `
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="${slot.adsenseClient}"
+             data-ad-slot="${slot.adsenseSlotId}"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+      ` : `
+        <div class="ad-body">
+          <div class="ad-body-text">
+            <strong>Google AdSense 클릭형 광고 영역 (${slot.sizeSpec})</strong>
+            <span>현재 구글 애드센스 운영 모드 · 추후 웨딩홀/스드메/한복/예물 업체 직접 입점 전환 가능 (관리자 탭에서 즉시 전환)</span>
+          </div>
+          <button type="button" class="btn sm" onclick="switchMode('admin')">광고 슬롯 관리</button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function updateAdSlotField(slotId, field, value) {
+  const slots = getAdSlots();
+  const target = slots.find(s => s.id === slotId);
+  if (!target) return;
+  target[field] = field === "monthlyPriceMan" ? Number(value || 0) : value;
+  saveState();
+  render();
+}
+
+function switchMode(mode) {
+  if (mode === "admin") {
+    const auth = state.adminAuth || { enabled: false, pin: "0224", unlocked: false, staffList: [] };
+    if (auth.enabled && !auth.unlocked) {
+      state.mode = "admin";
+      saveState();
+      render();
+      return;
+    }
+  }
+  state.mode = mode;
+  state.editingVenueId = null;
+  saveState();
+  render();
+}
+
+function unlockAdminAuth(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const inputName = (fd.get("authName") || "").trim();
+  const inputPin = (fd.get("authPin") || "").trim();
+  const auth = state.adminAuth || { enabled: false, pin: "0224", unlocked: false, staffList: [] };
+
+  const isOwner = inputPin === String(auth.pin || "");
+  const matchedStaff = (auth.staffList || []).find(s =>
+    s.active !== false &&
+    String(s.pin || "").trim() === inputPin &&
+    (!s.name || !inputName || s.name.trim() === inputName)
+  );
+
+  if (isOwner || matchedStaff) {
+    auth.unlocked = true;
+    auth.currentUser = matchedStaff ? `${matchedStaff.name} (직원)` : "대표/관리자 본인";
+    state.adminAuth = auth;
+    saveState();
+    render();
+  } else {
+    alert("관리자/직원 인증 정보가 일치하지 않습니다.");
+  }
+}
+
+function lockAdminAuth() {
+  if (!state.adminAuth) return;
+  state.adminAuth.unlocked = false;
+  state.adminAuth.currentUser = "";
+  saveState();
+  render();
+}
+
+function saveAdminSecuritySettings(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const auth = state.adminAuth || { enabled: false, pin: "0224", unlocked: false, staffList: [] };
+  auth.enabled = fd.get("authEnabled") === "true";
+  const nextPin = (fd.get("ownerPin") || "").trim();
+  if (nextPin) auth.pin = nextPin;
+  auth.unlocked = !auth.enabled;
+  auth.currentUser = "";
+  state.adminAuth = auth;
+  saveState();
+  alert(auth.enabled
+    ? "관리자 접근 잠금이 설정되어 즉시 잠금 화면으로 전환됩니다."
+    : "관리자 접근 잠금이 해제되었습니다.");
+  render();
+}
+
+function addAdminStaff(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const name = (fd.get("staffName") || "").trim();
+  const role = (fd.get("staffRole") || "운영 직원").trim();
+  const pin = (fd.get("staffPin") || "").trim();
+  if (!name || !pin) {
+    alert("직원 이름과 접속 코드를 입력해 주세요.");
+    return;
+  }
+  const auth = state.adminAuth || { enabled: true, pin: "0224", unlocked: true, staffList: [] };
+  if (!Array.isArray(auth.staffList)) auth.staffList = [];
+  auth.staffList.push({
+    id: "st-" + Date.now(),
+    name,
+    role,
+    pin,
+    active: true
+  });
+  state.adminAuth = auth;
+  saveState();
+  render();
+}
+
+function toggleAdminStaff(staffId) {
+  const auth = state.adminAuth;
+  if (!auth || !Array.isArray(auth.staffList)) return;
+  const target = auth.staffList.find(s => s.id === staffId);
+  if (target) target.active = !target.active;
+  saveState();
+  render();
+}
+
+function deleteAdminStaff(staffId) {
+  const auth = state.adminAuth;
+  if (!auth || !Array.isArray(auth.staffList)) return;
+  auth.staffList = auth.staffList.filter(s => s.id !== staffId);
+  saveState();
+  render();
+}
+
+function goStep(step) {
+  state.step = step;
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setPreNeed(field, id) {
+  state.preNeeds[field] = id;
+  saveState();
+  render();
+}
+
+function weightSum() {
+  return CATEGORIES.reduce((acc, c) => acc + Number(state.weights[c.key] || 0), 0);
+}
+
+function setWeight(key, val) {
+  state.weights[key] = Math.max(0, Math.min(100, Number(val) || 0));
+  saveState();
+  render();
+}
+
+function setAnswer(qId, optIdx) {
+  state.answers[qId] = optIdx;
+  saveState();
+  render();
+}
+
+function hasAnyPreBudget() {
+  const n = state.preNeeds || {};
+  return n.totalBudget !== "none" || n.rentalBudget !== "none" || n.mealBudget !== "none";
+}
+
+function getPreBudgetSummaryText() {
+  const n = state.preNeeds || {};
+  const parts = [];
+  const tb = PRE_NEEDS.totalBudget.find(x => x.id === n.totalBudget);
+  const rb = PRE_NEEDS.rentalBudget.find(x => x.id === n.rentalBudget);
+  const mb = PRE_NEEDS.mealBudget.find(x => x.id === n.mealBudget);
+  const gc = PRE_NEEDS.guaranteeCount.find(x => x.id === n.guaranteeCount);
+  if (tb && tb.id !== "none") parts.push(`총예산 ${tb.label}`);
+  if (rb && rb.id !== "none") parts.push(`대관료 ${rb.label}`);
+  if (mb && mb.id !== "none") parts.push(`식대 ${mb.label}`);
+  const dt = PRE_NEEDS.dayType.find(x => x.id === (n.dayType || "sat"));
+  if (dt) parts.push(`${dt.label} 예식`);
+  if (gc && gc.id !== "none") parts.push(`보증 ${gc.label}`);
+  return parts.length ? parts.join(" · ") : "예상 견적 미정 (전체 체급 균형 탐색 모드)";
+}
+
+/* AI 정량·정성 평가 엔진:
+   1) 사전 예산 니즈가 있는 경우: 고객이 쓰려는 예산 체급(Target Band)과 실제 홀 체급이 일치할수록 최고점!
+      (예산이 넉넉한 고객에게 너무 저가 가성비 홀만 1위로 뜨는 현상 방지)
+   2) '예상 견적 없음' 선택 시: 24문항 성향 응답과 각 홀의 객관적 퀄리티·가성비 균형으로 평가 */
+
+function getDayAdjustedPricing(v) {
+  const p = v.adminPrivate || {};
+  const n = state.preNeeds || {};
+  const dayType = n.dayType || "any";
+
+  let baseRental = Number(p.baseRentalFee ?? 300);
+  let samedayRental = Number(p.samedayRentalFee ?? baseRental);
+  let mealAdult = Number(p.mealPriceAdult ?? 60000);
+  let minGuarantee = Number(v.minGuarantee ?? 200);
+  let dayNote = "기본 기준";
+
+  // 홀별 토요일 / 일요일 차등 반영
+  if (v.id === "v-westernhera-2f") {
+    if (dayType === "sat") {
+      baseRental = 900; samedayRental = 800; minGuarantee = 250;
+      dayNote = "토요일 기준 (메인 800~900만 / 사이드 700~800만)";
+    } else if (dayType === "sun") {
+      baseRental = 700; samedayRental = 600; minGuarantee = 250;
+      dayNote = "일요일 기준 (사이드 제휴 600만 / 미제휴 700만)";
+    }
+  } else if (v.id === "v-westernhera-3f") {
+    if (dayType === "sat") {
+      baseRental = 1100; samedayRental = 900; minGuarantee = 250;
+      dayNote = "토요일 기준 (메인 제휴 1,000만 / 미제휴 1,100만)";
+    } else if (dayType === "sun") {
+      baseRental = 900; samedayRental = 800; minGuarantee = 250;
+      dayNote = "일요일/사이드 기준 (800~900만)";
+    }
+  } else if (v.id === "v-themay-m" || v.id === "v-themay-g") {
+    if (dayType === "sat") {
+      baseRental = 950; samedayRental = 850; mealAdult = 82000;
+      dayNote = "토요일 정규 기준 (대관 950만 / 식대 82,000원)";
+    } else if (dayType === "sun") {
+      baseRental = 850; samedayRental = 750; mealAdult = 72000;
+      dayNote = "일요일·특정일 기준 (대관 650~850만 / 식대 62,000~72,000원)";
+    }
+  } else if (v.id === "v-areumdaun-1f") {
+    if (dayType === "sat") {
+      baseRental = 350; samedayRental = 350; mealAdult = 59000; minGuarantee = 200;
+      dayNote = "토요일 기본 기준 (대관 350만 / 식대 59,000원)";
+    } else if (dayType === "sun") {
+      baseRental = 350; samedayRental = 250; mealAdult = 55000; minGuarantee = 200;
+      dayNote = "일요일·비수기/당일 혜택 기준 (대관 250만 / 식대 54,000~55,000원)";
+    }
+  } else if (v.id === "v-areumdaun-2f") {
+    if (dayType === "sat") {
+      baseRental = 390; samedayRental = 390; mealAdult = 59000; minGuarantee = 250;
+      dayNote = "토요일 기본 기준 (대관 390만 / 보증 250명 / 식대 59,000원)";
+    } else if (dayType === "sun") {
+      baseRental = 390; samedayRental = 290; mealAdult = 55000; minGuarantee = 200;
+      dayNote = "일요일·비수기/당일 혜택 기준 (대관 290만 / 보증 200명 / 식대 54,000~55,000원)";
+    }
+  } else if (v.id === "v-grandhill-5f" || v.id === "v-grandhill-3f" || v.id === "v-grandhill-2f") {
+    if (dayType === "sat") {
+      dayNote = "토요일 인쇄 기본가 기준";
+    } else if (dayType === "sun") {
+      samedayRental = Math.max(150, baseRental - 100);
+      dayNote = "일요일 비교 기준 (인쇄 기본가 대비 우대 여지 반영)";
+    }
+  } else if (v.id === "v-alpensia-4f") {
+    if (dayType === "sun") {
+      dayNote = "일요일 기본가 기준 (대관 200만 / 식대 48,000원)";
+    }
+  }
+
+  if (dayType === "offpeak" && p.promoBenefitText) {
+    samedayRental = Math.max(100, samedayRental - Number(p.promoDiscountRental || 50));
+    mealAdult = Math.max(40000, mealAdult - Number(p.promoDiscountMeal || 3000));
+    dayNote = "비수기·특정일 프로모션 기준";
+  }
+
+  const effectiveRental = Math.max(0, samedayRental - (p.promoActive ? Number(p.promoDiscountRental || 0) : 0));
+  const effectiveMeal = Math.max(30000, mealAdult - (p.promoActive ? Number(p.promoDiscountMeal || 0) : 0));
+
+  return { baseRental, samedayRental, mealAdult, minGuarantee, effectiveRental, effectiveMeal, dayNote };
+}
+
+function evaluateVenueByAI(v) {
+  const p = v.adminPrivate || {};
+  const n = state.preNeeds || {};
+
+  const adj = getDayAdjustedPricing(v);
+  const effectiveRental = adj.effectiveRental;
+  const effectiveMeal = adj.effectiveMeal;
+
+  const gcObj = PRE_NEEDS.guaranteeCount.find(x => x.id === n.guaranteeCount);
+  const targetGuests = gcObj && gcObj.guests ? gcObj.guests : adj.minGuarantee;
+  const estimatedTotalMan = effectiveRental + Math.round((effectiveMeal * targetGuests) / 10000);
+
+  // 1. 대관료 적합도 (사전 대관료/총예산 체급 매칭 중심)
+  const rbObj = PRE_NEEDS.rentalBudget.find(x => x.id === n.rentalBudget);
+  const tbObj = PRE_NEEDS.totalBudget.find(x => x.id === n.totalBudget);
+  let rentalFit = 82;
+
+  if (rbObj && rbObj.targetMan !== null) {
+    // 희망 대관료 구간과 실제 대관료가 가까울수록 높고, 너무 싸거나 너무 비싸면 체급 불일치 감점
+    const ratioDiff = Math.abs(effectiveRental - rbObj.targetMan) / Math.max(200, rbObj.targetMan);
+    if (effectiveRental <= rbObj.targetMan * 1.15) {
+      // 예산 범위 내: 고객 희망 체급에 근접할수록 최고점(예산 넉넉한 고객에게 체급 맞는 홀 우선)
+      rentalFit = Math.max(70, Math.round(98 - ratioDiff * 24));
+    } else {
+      // 예산 초과: 초과 폭만큼 감점
+      rentalFit = Math.max(35, Math.round(90 - ratioDiff * 48));
+    }
+  } else if (tbObj && tbObj.targetMan !== null) {
+    const totalDiff = Math.abs(estimatedTotalMan - tbObj.targetMan) / Math.max(1000, tbObj.targetMan);
+    rentalFit = estimatedTotalMan <= tbObj.targetMan * 1.12
+      ? Math.max(72, Math.round(97 - totalDiff * 22))
+      : Math.max(38, Math.round(88 - totalDiff * 45));
+  } else {
+    // 예상 견적 없음(미정): 24문항 1번(지출 성향)과 매칭
+    const q1 = state.answers[1] ?? 2; // 0(저가)~4(최상급)
+    const rentalTierIdx = effectiveRental < 250 ? 1 : (effectiveRental < 450 ? 2 : (effectiveRental < 800 ? 3 : 4));
+    rentalFit = Math.max(60, 96 - Math.abs(q1 - rentalTierIdx) * 11);
+  }
+  if ((state.answers[3] ?? 2) >= 3 && (v.includeSummary || "").includes("원판")) {
+    rentalFit = Math.min(100, rentalFit + 4);
+  }
+
+  // 2. 식대 적합도 (사전 식대 체급 매칭 중심)
+  const mbObj = PRE_NEEDS.mealBudget.find(x => x.id === n.mealBudget);
+  let mealFit = 82;
+
+  if (mbObj && mbObj.targetWon !== null) {
+    const mealDiff = effectiveMeal - mbObj.targetWon;
+    if (Math.abs(mealDiff) <= 5000) {
+      mealFit = 96; // 희망 식대 체급(예: 7만원 이상 ↔ 더메이 7.2만원)과 정확히 일치
+    } else if (mealDiff < -5000) {
+      // 희망 식대보다 너무 저렴하면(예: 7만원 이상 원하는데 5.3만원 홀) 체급 하향으로 소폭 감점
+      mealFit = Math.max(72, Math.round(92 - (Math.abs(mealDiff) / 10000) * 9));
+    } else {
+      // 희망 식대 초과
+      mealFit = Math.max(38, Math.round(92 - (mealDiff / 10000) * 26));
+    }
+  } else {
+    // 식대 미정 시 24문항 5번 성향 반영
+    const q5 = state.answers[5] ?? 2;
+    const mealTierIdx = effectiveMeal < 56000 ? 1 : (effectiveMeal < 68000 ? 2 : 3);
+    mealFit = Math.max(62, 95 - Math.abs(q5 - mealTierIdx) * 12);
+  }
+  if ((state.answers[8] ?? 2) >= 3 && (p.drinkIncluded || "").includes("무료")) {
+    mealFit = Math.min(100, mealFit + 5);
+  }
+
+  // 3. 음식 적합도 (예산 체급이 높을수록 음식 퀄리티 기대치도 반영)
+  const baseFood = (Number(v.foodScore || 3) / 5) * 95;
+  const foodFormPref = state.answers[9] ?? 2;
+  const foodFormBonus = (v.foodType === "뷔페" && foodFormPref >= 2) || (v.foodType === "코스" && foodFormPref <= 1) ? 5 : 0;
+  let foodFit = Math.min(100, Math.round(baseFood + foodFormBonus));
+  if ((mbObj?.id === "o7" || tbObj?.id === "o2500") && Number(v.foodScore || 3) >= 5) {
+    foodFit = Math.min(100, foodFit + 4);
+  }
+
+  // 4. 인테리어 적합도 (스타일 + 층고 + 생화 + 하이엔드 예산 시 홀 웅장함 반영)
+  const styleOpts = QUESTIONS.find(q => q.id === 13).opts;
+  const desiredStyle = styleOpts[state.answers[13] ?? 0];
+  let interiorFit = desiredStyle === "상관없음" ? 90 : (v.interiorStyle === desiredStyle ? 94 : 75);
+  if ((state.answers[14] ?? 2) >= 3 && Number(v.ceilingLevel || 3) >= 4) interiorFit += 4;
+  if ((state.answers[15] ?? 2) >= 3 && v.freshFlower) interiorFit += 4;
+  if ((rbObj?.id === "o1000" || tbObj?.id === "o2500") && Number(v.ceilingLevel || 3) >= 5) interiorFit += 5;
+  interiorFit = Math.min(100, interiorFit);
+
+  // 5. 주차 적합도
+  const carRatio = state.answers[17] ?? 2;
+  const spaceScore = Math.min(100, 65 + Math.round(Math.min(1, Number(v.parkingSpaces || 300) / 1000) * 28) + (Number(v.freeParkingHours || 2) >= 3 ? 6 : 0));
+  const parkingFit = Math.max(45, Math.min(100, spaceScore - (carRatio >= 3 && Number(v.parkingSpaces || 300) < 400 ? 10 : 0)));
+
+  // 6. 교통 적합도
+  const remoteGuests = state.answers[21] ?? 2;
+  const baseTransit = 65 + Number(v.transitLevel || 3) * 7;
+  const transportFit = Math.max(45, Math.min(100, baseTransit - (remoteGuests >= 3 && Number(v.transitLevel || 3) < 3 ? 8 : 0)));
+
+  const fitScores = {
+    rental: Math.round(rentalFit),
+    meal: Math.round(mealFit),
+    food: Math.round(foodFit),
+    interior: Math.round(interiorFit),
+    parking: Math.round(parkingFit),
+    transport: Math.round(transportFit)
+  };
+
+  let weightedTotal = 0;
+  CATEGORIES.forEach(c => {
+    weightedTotal += (fitScores[c.key] / 100) * Number(state.weights[c.key] || 0);
+  });
+
+  // 보증인원 사전 선택 시 홀 최소 보증인원과 맞는지 보조 가감(±2점 내외)
+  if (gcObj && gcObj.guests) {
+    const guestGap = Math.abs(adj.minGuarantee - gcObj.guests);
+    if (guestGap === 0) weightedTotal = Math.min(100, weightedTotal + 1.5);
+    else if (guestGap >= 100) weightedTotal = Math.max(0, weightedTotal - 1.5);
+  }
+
+  return {
+    ...v,
+    minGuarantee: adj.minGuarantee,
+    dayPricing: adj,
+    fitScores,
+    finalScore: Math.round(weightedTotal * 10) / 10
+  };
+}
+
+function getRankedVenues() {
+  const pool = state.regionFilter === "전체"
+    ? state.venues
+    : state.venues.filter(v => v.region === state.regionFilter);
+  const list = pool.length ? pool : state.venues;
+  return list.map(evaluateVenueByAI).sort((a, b) => b.finalScore - a.finalScore);
+}
+
+function buildReasonText(item) {
+  const topCats = [...CATEGORIES]
+    .sort((a, b) => (state.weights[b.key] * item.fitScores[b.key]) - (state.weights[a.key] * item.fitScores[a.key]))
+    .slice(0, 2)
+    .map(c => `${c.name}(적합도 ${item.fitScores[c.key]}점)`);
+  const dayLabel = (state.preNeeds?.dayType === "sun") ? "일요일" : "토요일";
+  const styleNote = `선택하신 ${dayLabel} 예식 기준과 전반적인 예산·선호 조건을 반영했을 때 ${topCats.join(", ")} 항목에서 특히 강점을 보입니다.`;
+  const facilityNote = `${item.interiorStyle} 분위기에 ${item.foodType} 연회가 제공되며, 주차 ${item.parkingSpaces}대(무료 ${item.freeParkingHours}시간) 및 ${item.includeSummary} 구성이 갖춰져 있습니다.`;
+  return `${item.name} ${item.hallName}은(는) ${styleNote} ${facilityNote}`;
+}
+
+function toggleCompare(id) {
+  const idx = state.compareIds.indexOf(id);
+  if (idx >= 0) state.compareIds.splice(idx, 1);
+  else {
+    if (state.compareIds.length >= 3) {
+      alert("비교함에는 최대 3개 홀까지 담을 수 있습니다.");
+      return;
+    }
+    state.compareIds.push(id);
+  }
+  saveState();
+  render();
+}
+
+function render() {
+  document.getElementById("tabUserBtn").classList.toggle("active", state.mode === "user");
+  document.getElementById("tabAdminBtn").classList.toggle("active", state.mode === "admin");
+
+  const topAdRoot = document.getElementById("topAdRoot");
+  const root = document.getElementById("appRoot");
+  if (state.mode === "admin") {
+    if (topAdRoot) topAdRoot.innerHTML = "";
+    root.innerHTML = renderAdmin();
+    return;
+  }
+
+  if (topAdRoot) {
+    topAdRoot.innerHTML = renderAdSlot("slot-top-banner", "tier-leaderboard");
+  }
+
+  const steps = ["1. 지역·예산 체급 진단", "2. 중요도 배점(100점)", "3. 맞춤 설문(24문항)", "4. TOP 5 & 비교"];
+  const stepperHtml = `<div class="stepper">${steps.map((label, idx) => {
+    const cls = idx === state.step ? "step-item active" : (idx < state.step ? "step-item done" : "step-item");
+    return `<div class="${cls}">${label}</div>`;
+  }).join("")}</div>`;
+
+  let bodyHtml = "";
+  if (state.step === 0) bodyHtml = renderStepPreNeeds();
+  if (state.step === 1) bodyHtml = renderStepWeights();
+  if (state.step === 2) bodyHtml = renderStepSurvey();
+  if (state.step === 3) bodyHtml = renderStepResults();
+
+  const sideAdCol = `
+    <aside class="side-ad-rail">
+      ${renderAdSlot("slot-side-skyscraper", "tier-skyscraper")}
+      ${renderAdSlot("slot-side-square-1", "tier-square")}
+      ${renderAdSlot("slot-side-square-2", "tier-square")}
+      ${renderAdSlot("slot-side-square-3", "tier-square")}
+      ${renderAdSlot("slot-side-tall-bottom", "tier-skyscraper")}
+    </aside>
+  `;
+
+  const bottomMidAd = renderAdSlot("slot-mid-leaderboard", "tier-leaderboard");
+  root.innerHTML = stepperHtml + `<div class="ad-layout-split"><div>${bodyHtml}${bottomMidAd}</div>${sideAdCol}</div>`;
+}
+
+function renderStepPreNeeds() {
+  const regions = [...new Set(["전주", ...state.venues.map(v => v.region), "전체"])];
+  const matchedCount = state.regionFilter === "전체"
+    ? state.venues.length
+    : state.venues.filter(v => v.region === state.regionFilter).length;
+  const n = state.preNeeds || {};
+
+  return `
+    <div class="card">
+      <h2>1단계 · 지역 및 기본 예산 체급 파악</h2>
+      <p class="lead">설문 시작 전 대략적인 예산과 하객 규모를 알려주시면, 예산이 넉넉한 분께는 그에 걸맞은 프리미엄 홀을, 아직 예산 감이 없는 분께는 '예상 견적 없음' 기준으로 균형 있게 추천합니다.</p>
+
+      <div class="field">
+        <label>추천 대상 지역 <small>현재 등록 홀 ${matchedCount}곳</small></label>
+        <div class="pill-grid">
+          ${regions.map(r => `
+            <button type="button" class="choice-chip ${state.regionFilter === r ? "selected" : ""}" onclick="state.regionFilter='${r}';saveState();render()">${r}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>1) 예상 총 결혼식 예산 (대관료 + 식대 합산) <small>아직 감이 없으면 '예상 견적 없음' 선택</small></label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.totalBudget.map(opt => `
+            <button type="button" class="choice-chip ${n.totalBudget === opt.id ? "selected" : ""}" onclick="setPreNeed('totalBudget','${opt.id}')">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2) 희망 대관료 수준 <small>예: 1,000만 원 이상 호텔식 vs 300만 원 미만 실속형</small></label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.rentalBudget.map(opt => `
+            <button type="button" class="choice-chip ${n.rentalBudget === opt.id ? "selected" : ""}" onclick="setPreNeed('rentalBudget','${opt.id}')">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>3) 희망 1인당 식대 수준 <small>예: 7만 원 이상 호텔·프리미엄 식사</small></label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.mealBudget.map(opt => `
+            <button type="button" class="choice-chip ${n.mealBudget === opt.id ? "selected" : ""}" onclick="setPreNeed('mealBudget','${opt.id}')">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>4) 예상 보증인원 <small>예: 200명 또는 300명 기준</small></label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.guaranteeCount.map(opt => `
+            <button type="button" class="choice-chip ${n.guaranteeCount === opt.id ? "selected" : ""}" onclick="setPreNeed('guaranteeCount','${opt.id}')">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>5) 예식 희망 요일 <small>토요일 / 일요일 중 선택 (요일별 견적 기준 자동 반영)</small></label>
+        <div class="pill-grid">
+          ${PRE_NEEDS.dayType.map(opt => `
+            <button type="button" class="choice-chip ${n.dayType === opt.id ? "selected" : ""}" onclick="setPreNeed('dayType','${opt.id}')">${opt.label}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="notice-box">
+        <strong>현재 설정된 니즈 진단:</strong> ${getPreBudgetSummaryText()}
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn" onclick="state.preNeeds={totalBudget:'none',rentalBudget:'none',mealBudget:'none',guaranteeCount:'none',dayType:'sat'};saveState();render()">예상 견적 없음으로 초기화</button>
+        <button type="button" class="btn primary" onclick="goStep(1)">중요도 배점하기 →</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderStepWeights() {
+  const sum = weightSum();
+  const isValid = sum === 100;
+
+  return `
+    <div class="card">
+      <h2>2단계 · 항목별 중요도 배점 (총합 100점)</h2>
+      <p class="lead">6개 항목에 직접 중요도를 배분하세요. 0점도 가능하며, 합계가 정확히 <strong>100점</strong>이어야 합니다.</p>
+      ${CATEGORIES.map(c => {
+        const val = Number(state.weights[c.key] || 0);
+        return `
+          <div class="weight-box">
+            <div class="weight-top">
+              <div>
+                <strong>${c.name}</strong>
+                <small>${c.desc}</small>
+              </div>
+              <span class="pill">${val}점</span>
+            </div>
+            <div class="weight-controls">
+              <input type="range" min="0" max="100" step="5" value="${val}" oninput="setWeight('${c.key}', this.value)" />
+              <input type="number" class="weight-num" min="0" max="100" step="1" value="${val}" onchange="setWeight('${c.key}', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join("")}
+
+      <div class="sum-bar">
+        <span>현재 중요도 총합</span>
+        <span class="${isValid ? "sum-ok" : "sum-bad"}">${sum} / 100점 ${isValid ? "(제출 가능)" : "(100점으로 맞춰주세요)"}</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn" onclick="goStep(0)">← 지역·예산 진단</button>
+        <button class="btn primary" ${isValid ? "" : "disabled"} onclick="goStep(2)">24문항 설문 시작 →</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderStepSurvey() {
+  const answeredCount = Object.keys(state.answers).length;
+  const visibleQs = state.activeCatTab === "all"
+    ? QUESTIONS
+    : QUESTIONS.filter(q => q.cat === state.activeCatTab);
+
+  return `
+    <div class="card">
+      <h2>3단계 · 맞춤 설문 (${answeredCount} / ${QUESTIONS.length} 응답)</h2>
+      <p class="lead">1단계에서 파악한 예산 체급(${getPreBudgetSummaryText()})을 바탕으로, 6개 분야별 4문항씩 총 24문항으로 세부 취향을 확인합니다.</p>
+
+      <div class="cat-tabs">
+        <button class="btn sm ${state.activeCatTab === "all" ? "active" : ""}" onclick="state.activeCatTab='all';render()">전체 (24)</button>
+        ${CATEGORIES.map(c => {
+          const cQs = QUESTIONS.filter(q => q.cat === c.key);
+          const done = cQs.filter(q => state.answers[q.id] !== undefined).length;
+          return `<button class="btn sm ${state.activeCatTab === c.key ? "active" : ""}" onclick="state.activeCatTab='${c.key}';render()">${c.name} (${done}/${cQs.length})</button>`;
+        }).join("")}
+      </div>
+
+      ${visibleQs.map(q => {
+        const catObj = CATEGORIES.find(c => c.key === q.cat);
+        const selected = state.answers[q.id];
+        return `
+          <div class="q-card">
+            <div class="q-meta">${catObj.name} · 문항 ${q.id}</div>
+            <p class="q-title">${q.q}</p>
+            <div class="opt-grid">
+              ${q.opts.map((opt, idx) => `
+                <button class="opt-btn ${selected === idx ? "selected" : ""}" onclick="setAnswer(${q.id}, ${idx})">${opt}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("")}
+
+      <div class="actions-row">
+        <button class="btn" onclick="goStep(1)">← 중요도 수정</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="fillSampleAnswers()">샘플 응답 채우기</button>
+          <button class="btn primary" onclick="goStep(3)">추천 결과 보기 →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function fillSampleAnswers() {
+  QUESTIONS.forEach((q, i) => {
+    state.answers[q.id] = i % q.opts.length;
+  });
+  saveState();
+  render();
+}
+
+function renderStepResults() {
+  const ranked = getRankedVenues().slice(0, 5);
+  const compared = state.venues
+    .filter(v => state.compareIds.includes(v.id))
+    .map(evaluateVenueByAI);
+
+  return `
+    <div class="card">
+      <h2>4단계 · 나에게 맞는 웨딩홀 TOP 5</h2>
+      <p class="lead">적용 기준: <strong>${getPreBudgetSummaryText()}</strong> · 중요도 합계 ${weightSum()}점</p>
+
+      ${ranked.map((item, idx) => {
+        const isCompared = state.compareIds.includes(item.id);
+        const p = item.adminPrivate || {};
+        return `
+          <div class="venue-card">
+            <div class="venue-head">
+              <div>
+                <span class="rank-badge">TOP ${idx + 1}</span>
+                <span class="pill neutral" style="margin-left:6px">${item.region} · ${item.tierGrade || "표준"}</span>
+                <span class="pill neutral" style="margin-left:6px">보증 ${item.minGuarantee}명</span>
+                ${p.isPartnerContract ? `<span class="pill partner" style="margin-left:6px">제휴 웨딩홀</span>` : ""}
+                <h3 style="margin:8px 0 2px;font-size:18px">${item.name} — ${item.hallName}</h3>
+                <div class="muted">${item.interiorStyle} · ${item.foodType} · 주차 ${item.parkingSpaces}대(무료 ${item.freeParkingHours}시간) · 확인일 ${item.lastVerified}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="total-score">${item.finalScore}점</div>
+                <button class="btn sm ${isCompared ? "active" : ""}" style="margin-top:6px" onclick="toggleCompare('${item.id}')">
+                  ${isCompared ? "비교함에서 빼기" : "+ 비교하기"}
+                </button>
+              </div>
+            </div>
+
+            <div class="sub-scores">
+              ${CATEGORIES.map(c => `
+                <div class="sub-box">
+                  <small>${c.name} 적합도</small>
+                  <b>${item.fitScores[c.key]}점</b>
+                </div>
+              `).join("")}
+            </div>
+
+            ${(p.promoActive && (p.promoTitle || p.promoBenefitText)) ? `
+              <div class="promo-banner">
+                <strong>협약 프로모션 반영됨:</strong> ${p.promoTitle ? `[${p.promoTitle}] ` : ""}${p.promoBenefitText} ${p.promoValidUntil ? `(유효기간: ~${p.promoValidUntil})` : ""}
+              </div>
+            ` : ""}
+
+            <div class="reason-box"><strong>AI 추천 분석:</strong> ${buildReasonText(item)}</div>
+          </div>
+          ${idx === 0 ? renderAdSlot("slot-result-infeed-1", "tier-infeed") : ""}${idx === 2 ? renderAdSlot("slot-result-infeed-2", "tier-infeed") : ""}
+        `;
+      }).join("")}
+
+      ${compared.length >= 2 ? `
+        <div class="card" style="background:#fcfbfa;margin-top:16px">
+          <h3 style="margin:0 0 10px">선택한 웨딩홀(${compared.length}곳) 항목별 비교</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  ${compared.map(v => `<th>${v.name} (${v.hallName})</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>최종 적합도</strong></td>
+                  ${compared.map(v => `<td><strong>${v.finalScore}점</strong></td>`).join("")}
+                </tr>
+                ${CATEGORIES.map(c => `
+                  <tr>
+                    <td>${c.name} 적합도 (중요도 ${state.weights[c.key]}%)</td>
+                    ${compared.map(v => `<td>${v.fitScores[c.key]}점</td>`).join("")}
+                  </tr>
+                `).join("")}
+                <tr>
+                  <td>체급 / 홀 스타일</td>
+                  ${compared.map(v => `<td>${v.tierGrade || "표준"} / ${v.interiorStyle}</td>`).join("")}
+                </tr>
+                <tr>
+                  <td>보증인원 / 주차</td>
+                  ${compared.map(v => `<td>${v.minGuarantee}명 / ${v.parkingSpaces}대(${v.freeParkingHours}시간)</td>`).join("")}
+                </tr>
+                <tr>
+                  <td>기본 포함 안내</td>
+                  ${compared.map(v => `<td>${v.includeSummary}</td>`).join("")}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : `<p class="muted">※ 홀 카드의 <strong>+ 비교하기</strong> 버튼을 2~3개 선택하면 항목별 비교표가 나타납니다.</p>`}
+
+      <div class="ad-note">
+        <strong>공정성 및 데이터 운영 원칙:</strong> 고객의 사전 예산 체급에 맞춰 적정 등급의 홀을 추천하되, 광고비 지불만으로 순위를 조작하지 않습니다. 실제 견적 원가(대관료·식대 원가)는 일반 이용자 화면에 직접 공개하지 않습니다.
+      </div>
+
+      <div class="actions-row">
+        <button class="btn" onclick="goStep(0)">← 예산 체급 다시 설정</button>
+        <button class="btn" onclick="goStep(1)">← 중요도 배점 수정</button>
+        <button class="btn" onclick="goStep(2)">← 설문 응답 수정</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdmin() {
+  const auth = state.adminAuth || { enabled: false, pin: "0224", unlocked: false, staffList: [] };
+  if (auth.enabled && !auth.unlocked) {
+    return `
+      <div class="card" style="max-width:520px;margin:24px auto">
+        <h2>관리자 페이지 접근 인증</h2>
+        <p class="lead">비공개 견적 및 협약 프로모션 보호를 위해 등록된 관리자 본인 또는 허용된 직원만 진입할 수 있습니다.</p>
+        <form onsubmit="unlockAdminAuth(event)">
+          <div class="field">
+            <label>이름 <small>(직원 계정 사용 시 입력, 본인 시 비워도 됨)</small></label>
+            <input name="authName" placeholder="예: 홍길동" />
+          </div>
+          <div class="field">
+            <label>관리자/직원 접속 PIN 코드</label>
+            <input type="password" name="authPin" placeholder="접속 PIN 입력" required />
+          </div>
+          <div class="actions-row" style="margin-top:12px">
+            <button type="button" class="btn" onclick="switchMode('user')">맞춤 추천으로 돌아가기</button>
+            <button type="submit" class="btn primary">관리자 진입</button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  const editTarget = state.editingVenueId
+    ? state.venues.find(v => v.id === state.editingVenueId)
+    : null;
+  const p = editTarget?.adminPrivate || {};
+  const staffList = Array.isArray(auth.staffList) ? auth.staffList : [];
+
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <h2 style="margin:0 0 6px">관리자 페이지 · 상세 웨딩홀 DB & 협약 프로모션 관리</h2>
+          <p class="lead" style="margin:0">관리자가 홀 체급·세부 시설·비공개 견적·협약 프로모션을 입력해 두면, AI 엔진이 고객 예산 체급과 대조해 자동으로 적합도를 계산합니다. ${auth.currentUser ? `<span class="pill partner" style="margin-left:6px">접속자: ${auth.currentUser}</span>` : ""}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          ${auth.enabled ? `<button type="button" class="btn sm" onclick="lockAdminAuth()">화면 잠금</button>` : "" }
+          <button type="button" class="btn sm" onclick="exportVenuesExcel()">엑셀(.xlsx) 다운로드</button>
+          <label class="btn sm" style="margin:0;display:inline-flex;align-items:center;gap:4px">
+            엑셀(.xlsx) 업로드 반영
+            <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importVenuesExcel(event)" />
+          </label>
+        </div>
+      </div>
+
+      <form onsubmit="saveVenueFromAdmin(event)">
+        <div class="admin-section">
+          <div class="admin-section-title">
+            <span>1. 기본 및 홀·체급·인테리어 상세 정보 ${editTarget ? `(수정 중: ${editTarget.name} - ${editTarget.hallName})` : "(신규 등록)"}</span>
+            ${editTarget ? `<button type="button" class="btn sm" onclick="state.editingVenueId=null;render()">신규 등록 모드로 전환</button>` : ""}
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>지역</label>
+              <input name="region" value="${editTarget?.region || "전주"}" required />
+            </div>
+            <div class="field">
+              <label>웨딩홀명</label>
+              <input name="name" value="${editTarget?.name || ""}" placeholder="예: 더메이 호텔" required />
+            </div>
+            <div class="field">
+              <label>홀 이름 / 층수</label>
+              <input name="hallName" value="${editTarget?.hallName || ""}" placeholder="예: 메인 홀" required />
+            </div>
+            <div class="field">
+              <label>홀 포지션(체급)</label>
+              <select name="tierGrade">
+                ${["실속·가성비급", "표준·균형급", "프리미엄·컨벤션급", "프리미엄·대형홀급", "하이엔드·호텔급"].map(g => `
+                  <option value="${g}" ${editTarget?.tierGrade === g ? "selected" : ""}>${g}</option>
+                `).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>최소 보증인원 (명)</label>
+              <input type="number" name="minGuarantee" value="${editTarget?.minGuarantee ?? 200}" required />
+            </div>
+            <div class="field">
+              <label>최대 수용인원 (명)</label>
+              <input type="number" name="maxCapacity" value="${editTarget?.maxCapacity ?? 300}" required />
+            </div>
+            <div class="field">
+              <label>홀 분위기 스타일</label>
+              <select name="interiorStyle">
+                ${QUESTIONS.find(q => q.id === 13).opts.map(opt => `
+                  <option value="${opt}" ${editTarget?.interiorStyle === opt ? "selected" : ""}>${opt}</option>
+                `).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>천장 높이·개방감 (1~5)</label>
+              <input type="number" min="1" max="5" name="ceilingLevel" value="${editTarget?.ceilingLevel ?? 4}" required />
+            </div>
+            <div class="field">
+              <label>생화 연출 여부</label>
+              <select name="freshFlower">
+                <option value="true" ${editTarget?.freshFlower !== false ? "selected" : ""}>생화 연출 포함/가능</option>
+                <option value="false" ${editTarget?.freshFlower === false ? "selected" : ""}>조화/기본 연출 위주</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <div class="admin-section-title">2. 음식 · 주차 · 교통 · 기본 포함 내역</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>연회 식사 형태</label>
+              <select name="foodType">
+                <option value="뷔페" ${editTarget?.foodType === "뷔페" ? "selected" : ""}>뷔페</option>
+                <option value="코스" ${editTarget?.foodType === "코스" ? "selected" : ""}>코스 요리</option>
+                <option value="세미뷔페" ${editTarget?.foodType === "세미뷔페" ? "selected" : ""}>세미 뷔페</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>음식 평가 점수 (1~5)</label>
+              <input type="number" min="1" max="5" name="foodScore" value="${editTarget?.foodScore ?? 4}" required />
+            </div>
+            <div class="field">
+              <label>주차 가능 대수 (대)</label>
+              <input type="number" name="parkingSpaces" value="${editTarget?.parkingSpaces ?? 400}" required />
+            </div>
+            <div class="field">
+              <label>무료 주차 시간 (시간)</label>
+              <input type="number" name="freeParkingHours" value="${editTarget?.freeParkingHours ?? 3}" required />
+            </div>
+            <div class="field">
+              <label>대중교통·역 접근성 (1~5)</label>
+              <input type="number" min="1" max="5" name="transitLevel" value="${editTarget?.transitLevel ?? 3}" required />
+            </div>
+            <div class="field">
+              <label>데이터 최종 확인일</label>
+              <input type="date" name="lastVerified" value="${editTarget?.lastVerified || "2026-12-16"}" required />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>기본 포함 내역 요약 (이용자 안내용)</label>
+              <input name="includeSummary" value="${editTarget?.includeSummary || ""}" placeholder="예: 연출·음향/조명/LED, 폐백실, 혼구용품, 본식원판 기본 포함" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-section" style="background:#f5f9f7;border-color:#cfe2d8">
+          <div class="admin-section-title" style="color:#185a3f">3. [관리자 전용 비공개] 실제 상담 견적 & 추후 협약(제휴) 프로모션</div>
+          <div class="grid-3">
+            <div class="field">
+              <label>기본 대관료 원가 (만 원 · 비공개)</label>
+              <input type="number" name="baseRentalFee" value="${p.baseRentalFee ?? 300}" required />
+            </div>
+            <div class="field">
+              <label>당일 계약 혜택 대관료 (만 원 · 비공개)</label>
+              <input type="number" name="samedayRentalFee" value="${p.samedayRentalFee ?? 250}" required />
+            </div>
+            <div class="field">
+              <label>대인 1인 식대 원가 (원 · 비공개)</label>
+              <input type="number" name="mealPriceAdult" value="${p.mealPriceAdult ?? 60000}" required />
+            </div>
+            <div class="field">
+              <label>음주류 포함 조건</label>
+              <input name="drinkIncluded" value="${p.drinkIncluded || "별도/조건 확인"}" />
+            </div>
+            <div class="field">
+              <label>협약(제휴) 체결 여부</label>
+              <select name="isPartnerContract">
+                <option value="false" ${!p.isPartnerContract ? "selected" : ""}>미협약 (일반 DB)</option>
+                <option value="true" ${p.isPartnerContract ? "selected" : ""}>정식 협약 웨딩홀</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>협약 프로모션 AI 점수 반영</label>
+              <select name="promoActive">
+                <option value="false" ${!p.promoActive ? "selected" : ""}>미적용</option>
+                <option value="true" ${p.promoActive ? "selected" : ""}>적용 (할인·혜택 반영)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>프로모션명 (협약 시 입력)</label>
+              <input name="promoTitle" value="${p.promoTitle || ""}" placeholder="예: WEDIGY(웨디지) 단독 제휴 특전" />
+            </div>
+            <div class="field">
+              <label>프로모션 대관료 할인액 (만 원)</label>
+              <input type="number" name="promoDiscountRental" value="${p.promoDiscountRental ?? 0}" />
+            </div>
+            <div class="field">
+              <label>프로모션 1인 식대 할인액 (원)</label>
+              <input type="number" name="promoDiscountMeal" value="${p.promoDiscountMeal ?? 0}" />
+            </div>
+            <div class="field" style="grid-column: 1 / 3;">
+              <label>이용자 노출용 프로모션 혜택 문구 (원가 비노출)</label>
+              <input name="promoBenefitText" value="${p.promoBenefitText || ""}" placeholder="예: 제휴 상담 신청 시 대관료 추가 할인 및 생화 업그레이드 혜택" />
+            </div>
+            <div class="field">
+              <label>프로모션 유효기간</label>
+              <input type="date" name="promoValidUntil" value="${p.promoValidUntil || ""}" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>관리자 내부 상담 메모 (완전 비공개)</label>
+              <textarea name="adminMemo" placeholder="실제 상담 담당자, 계약 조건, 특이사항 등 기록">${p.adminMemo || ""}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn primary">${editTarget ? "수정 내용 저장하기" : "+ 웨딩홀 상세 등록하기"}</button>
+      </form>
+
+      
+      <div class="admin-section" style="margin-top:22px;background:#faf7f2;border-color:#dfd5c7">
+        <div class="admin-section-title" style="color:#7c4a21">
+          <span>4. 광고 구좌 & 크기별 차등 단가 관리 (현재: Google AdSense → 추후 업체 직접 영업 배너 전환)</span>
+          <span class="muted">구좌 크기·위치별로 단가를 다르게 책정하고 즉시 전환 가능</span>
+        </div>
+        <div class="grid-2">
+          ${getAdSlots().map(s => `
+            <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                <strong>${s.slotName}</strong>
+                <span class="pill">${s.sizeSpec}</span>
+              </div>
+              <div class="grid-2">
+                <div class="field" style="margin-bottom:10px">
+                  <label>광고 운영 방식</label>
+                  <select onchange="updateAdSlotField('${s.id}','mode',this.value)">
+                    <option value="adsense" ${s.mode === "adsense" ? "selected" : ""}>Google AdSense (클릭형 자동광고)</option>
+                    <option value="direct" ${s.mode === "direct" ? "selected" : ""}>업체 직접 계약 배너 (고정광고)</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:10px">
+                  <label>구좌 월 광고 단가 (만 원)</label>
+                  <input type="number" value="${s.monthlyPriceMan}" onchange="updateAdSlotField('${s.id}','monthlyPriceMan',this.value)" />
+                </div>
+              </div>
+              ${s.mode === "adsense" ? `
+                <div class="grid-2">
+                  <div class="field" style="margin-bottom:6px">
+                    <label>AdSense 게시자 ID <small>(선택)</small></label>
+                    <input value="${s.adsenseClient || ""}" placeholder="예: ca-pub-1234567890" onchange="updateAdSlotField('${s.id}','adsenseClient',this.value)" />
+                  </div>
+                  <div class="field" style="margin-bottom:6px">
+                    <label>AdSense 슬롯 ID <small>(선택)</small></label>
+                    <input value="${s.adsenseSlotId || ""}" placeholder="예: 9876543210" onchange="updateAdSlotField('${s.id}','adsenseSlotId',this.value)" />
+                  </div>
+                </div>
+              ` : `
+                <div class="grid-2">
+                  <div class="field" style="margin-bottom:8px">
+                    <label>입점 업체명</label>
+                    <input value="${s.sponsorName || ""}" placeholder="예: 더메이 호텔 / 청담스토리" onchange="updateAdSlotField('${s.id}','sponsorName',this.value)" />
+                  </div>
+                  <div class="field" style="margin-bottom:8px">
+                    <label>배지 문구</label>
+                    <input value="${s.sponsorBadge || "스폰서 제휴"}" placeholder="예: 공식 제휴 특전" onchange="updateAdSlotField('${s.id}','sponsorBadge',this.value)" />
+                  </div>
+                  <div class="field" style="grid-column:1 / -1;margin-bottom:8px">
+                    <label>광고 메인 타이틀</label>
+                    <input value="${s.sponsorTitle || ""}" placeholder="예: 2027 예식 상담 신청 시 대관료 추가 할인 혜택" onchange="updateAdSlotField('${s.id}','sponsorTitle',this.value)" />
+                  </div>
+                  <div class="field" style="margin-bottom:6px">
+                    <label>상세 안내 문구</label>
+                    <input value="${s.sponsorDesc || ""}" placeholder="예: 전주 지역 단독 제휴 프로모션" onchange="updateAdSlotField('${s.id}','sponsorDesc',this.value)" />
+                  </div>
+                  <div class="field" style="margin-bottom:6px">
+                    <label>연결 링크 (URL)</label>
+                    <input value="${s.sponsorUrl || ""}" placeholder="https://..." onchange="updateAdSlotField('${s.id}','sponsorUrl',this.value)" />
+                  </div>
+                </div>
+              `}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="admin-section" style="margin-top:22px;background:#f8f6fb;border-color:#dcd4ea">
+        <div class="admin-section-title" style="color:#583b82">
+          <span>5. 관리자 접근 권한 설정 (본인 단독 잠금 또는 추후 직원 계정 추가·권한 관리)</span>
+          <span class="muted">현재 상태: ${auth.enabled ? "접근 잠금 활성화" : "잠금 해제(자유 진입)"}</span>
+        </div>
+
+        <form onsubmit="saveAdminSecuritySettings(event)" style="margin-bottom:14px">
+          <div class="grid-3">
+            <div class="field" style="margin-bottom:8px">
+              <label>관리자 진입 잠금 사용 여부</label>
+              <select name="authEnabled">
+                <option value="false" ${!auth.enabled ? "selected" : ""}>사용 안 함 (바로 진입)</option>
+                <option value="true" ${auth.enabled ? "selected" : ""}>사용 함 (PIN 인증 후 진입)</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:8px">
+              <label>대표/본인 관리자 PIN 코드</label>
+              <input type="text" name="ownerPin" value="${auth.pin || "0224"}" required />
+            </div>
+            <div class="field" style="margin-bottom:8px;display:flex;align-items:flex-end">
+              <button type="submit" class="btn primary" style="width:100%">잠금/본인 PIN 저장</button>
+            </div>
+          </div>
+        </form>
+
+        <form onsubmit="addAdminStaff(event)" style="border-top:1px solid #e5dff0;padding-top:12px">
+          <div class="muted" style="margin-bottom:8px"><strong>추후 직원 입사 시 직원 계정 추가:</strong> 직원별 이름·역할·PIN을 등록하고, 퇴사나 권한 변경 시 활성/비활성 또는 삭제를 즉시 관리할 수 있습니다.</div>
+          <div class="grid-3">
+            <div class="field" style="margin-bottom:8px">
+              <label>직원 이름</label>
+              <input name="staffName" placeholder="예: 김담당" />
+            </div>
+            <div class="field" style="margin-bottom:8px">
+              <label>담당 역할</label>
+              <input name="staffRole" placeholder="예: 상담/DB 입력" />
+            </div>
+            <div class="field" style="margin-bottom:8px">
+              <label>직원 PIN 코드</label>
+              <input name="staffPin" placeholder="예: 5678" />
+            </div>
+          </div>
+          <button type="submit" class="btn sm">+ 직원 계정 추가</button>
+        </form>
+
+        ${staffList.length ? `
+          <div class="table-wrap" style="margin-top:12px;background:#fff">
+            <table>
+              <thead>
+                <tr>
+                  <th>직원명</th>
+                  <th>역할</th>
+                  <th>PIN</th>
+                  <th>상태</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${staffList.map(st => `
+                  <tr>
+                    <td><strong>${st.name}</strong></td>
+                    <td>${st.role}</td>
+                    <td>${st.pin}</td>
+                    <td>${st.active !== false ? `<span class="pill partner">활성</span>` : `<span class="pill neutral">비활성</span>`}</td>
+                    <td>
+                      <button type="button" class="btn sm" onclick="toggleAdminStaff('${st.id}')">${st.active !== false ? "비활성화" : "활성화"}</button>
+                      <button type="button" class="btn sm" onclick="deleteAdminStaff('${st.id}')">삭제</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<p class="muted" style="margin-top:10px;margin-bottom:0">등록된 직원이 없습니다. 현재 본인 단독 운영 상태입니다.</p>`}
+      </div>
+
+      <div class="table-wrap" style="margin-top:22px">
+        <table>
+          <thead>
+            <tr>
+              <th>지역 / 홀</th>
+              <th>체급 · 스타일 · 보증</th>
+              <th>[비공개] 대관/식대 원가</th>
+              <th>협약 / 프로모션</th>
+              <th>확인일</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.venues.map(v => {
+              const ap = v.adminPrivate || {};
+              return `
+                <tr>
+                  <td><strong>${v.region}</strong> · ${v.name}<br><span class="muted">${v.hallName}</span></td>
+                  <td><span class="pill neutral">${v.tierGrade || "표준"}</span><br>${v.interiorStyle}<br><span class="muted">보증 ${v.minGuarantee}명 · 주차 ${v.parkingSpaces}대</span></td>
+                  <td>기본 ${ap.baseRentalFee}만 / 혜택 ${ap.samedayRentalFee}만<br><span class="muted">식대 ${Number(ap.mealPriceAdult || 0).toLocaleString()}원</span></td>
+                  <td>${ap.isPartnerContract ? `<span class="pill partner">협약</span>` : `<span class="pill neutral">일반</span>`} ${ap.promoActive ? `<br><small style="color:var(--ok)">프로모션 적용중</small>` : ""}</td>
+                  <td>${v.lastVerified}</td>
+                  <td>
+                    <button class="btn sm" onclick="state.editingVenueId='${v.id}';render();window.scrollTo({top:0,behavior:'smooth'})">수정</button>
+                    <button class="btn sm" onclick="deleteVenue('${v.id}')">삭제</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function saveVenueFromAdmin(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const payload = {
+    id: state.editingVenueId || ("v-" + Date.now()),
+    region: fd.get("region").trim(),
+    name: fd.get("name").trim(),
+    hallName: fd.get("hallName").trim(),
+    tierGrade: fd.get("tierGrade"),
+    address: "",
+    floor: fd.get("hallName").trim(),
+    minGuarantee: Number(fd.get("minGuarantee") || 200),
+    maxCapacity: Number(fd.get("maxCapacity") || 300),
+    interiorStyle: fd.get("interiorStyle"),
+    ceilingLevel: Number(fd.get("ceilingLevel") || 3),
+    virginRoadLevel: Number(fd.get("ceilingLevel") || 3),
+    freshFlower: fd.get("freshFlower") === "true",
+    foodType: fd.get("foodType"),
+    foodScore: Number(fd.get("foodScore") || 3),
+    parkingSpaces: Number(fd.get("parkingSpaces") || 300),
+    freeParkingHours: Number(fd.get("freeParkingHours") || 2),
+    transitLevel: Number(fd.get("transitLevel") || 3),
+    includeSummary: fd.get("includeSummary").trim(),
+    lastVerified: fd.get("lastVerified"),
+    adminPrivate: {
+      baseRentalFee: Number(fd.get("baseRentalFee") || 0),
+      samedayRentalFee: Number(fd.get("samedayRentalFee") || 0),
+      mealPriceAdult: Number(fd.get("mealPriceAdult") || 0),
+      drinkIncluded: fd.get("drinkIncluded").trim(),
+      isPartnerContract: fd.get("isPartnerContract") === "true",
+      promoActive: fd.get("promoActive") === "true",
+      promoTitle: fd.get("promoTitle").trim(),
+      promoDiscountRental: Number(fd.get("promoDiscountRental") || 0),
+      promoDiscountMeal: Number(fd.get("promoDiscountMeal") || 0),
+      promoBenefitText: fd.get("promoBenefitText").trim(),
+      promoValidUntil: fd.get("promoValidUntil"),
+      adminMemo: fd.get("adminMemo").trim()
+    }
+  };
+
+  if (state.editingVenueId) {
+    state.venues = state.venues.map(v => v.id === state.editingVenueId ? payload : v);
+    state.editingVenueId = null;
+  } else {
+    state.venues.push(payload);
+  }
+  saveState();
+  render();
+}
+
+function deleteVenue(id) {
+  state.venues = state.venues.filter(v => v.id !== id);
+  state.compareIds = state.compareIds.filter(x => x !== id);
+  if (state.editingVenueId === id) state.editingVenueId = null;
+  saveState();
+  render();
+}
+
+function exportVenuesExcel() {
+  if (typeof XLSX === "undefined") {
+    alert("엑셀 라이브러리를 불러오는 중입니다. 인터넷 연결을 확인 후 다시 시도해 주세요.");
+    return;
+  }
+  const rows = state.venues.map(v => {
+    const ap = v.adminPrivate || {};
+    return {
+      "ID(수정유지용)": v.id,
+      "지역": v.region,
+      "웨딩홀명": v.name,
+      "홀이름": v.hallName,
+      "홀체급": v.tierGrade || "표준·균형급",
+      "최소보증인원": v.minGuarantee,
+      "최대수용인원": v.maxCapacity,
+      "홀스타일": v.interiorStyle,
+      "천장개방감(1~5)": v.ceilingLevel,
+      "생화연출(Y/N)": v.freshFlower ? "Y" : "N",
+      "식사형태": v.foodType,
+      "음식점수(1~5)": v.foodScore,
+      "주차대수": v.parkingSpaces,
+      "무료주차시간": v.freeParkingHours,
+      "교통접근성(1~5)": v.transitLevel,
+      "기본포함내역": v.includeSummary,
+      "최종확인일": v.lastVerified,
+      "[비공개]기본대관료(만원)": ap.baseRentalFee ?? 300,
+      "[비공개]당일혜택대관료(만원)": ap.samedayRentalFee ?? 250,
+      "[비공개]대인식대(원)": ap.mealPriceAdult ?? 60000,
+      "[비공개]음주류조건": ap.drinkIncluded || "",
+      "[비공개]협약여부(Y/N)": ap.isPartnerContract ? "Y" : "N",
+      "[비공개]프로모션적용(Y/N)": ap.promoActive ? "Y" : "N",
+      "[비공개]프로모션명": ap.promoTitle || "",
+      "[비공개]대관료할인(만원)": ap.promoDiscountRental ?? 0,
+      "[비공개]식대할인(원)": ap.promoDiscountMeal ?? 0,
+      "노출용혜택문구": ap.promoBenefitText || "",
+      "프로모션유효기간": ap.promoValidUntil || "",
+      "[비공개]관리자메모": ap.adminMemo || ""
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "웨딩홀DB");
+  XLSX.writeFile(wb, "wedigy_venues.xlsx");
+}
+
+function importVenuesExcel(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (typeof XLSX === "undefined") {
+    alert("엑셀 라이브러리가 로드되지 않았습니다.");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const wb = XLSX.read(evt.target.result, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+      if (!rows.length) {
+        alert("엑셀 시트에 데이터가 없습니다.");
+        return;
+      }
+      const parsed = rows.filter(r => r["웨딩홀명"]).map((r, idx) => ({
+        id: String(r["ID(수정유지용)"] || ("v-xl-" + Date.now() + "-" + idx)).trim(),
+        region: String(r["지역"] || "전주").trim(),
+        name: String(r["웨딩홀명"] || "").trim(),
+        hallName: String(r["홀이름"] || "메인 홀").trim(),
+        tierGrade: String(r["홀체급"] || "표준·균형급").trim(),
+        address: "",
+        floor: String(r["홀이름"] || "").trim(),
+        minGuarantee: Number(r["최소보증인원"] || 200),
+        maxCapacity: Number(r["최대수용인원"] || 300),
+        interiorStyle: String(r["홀스타일"] || "어두운 홀(호텔식·조명 집중)").trim(),
+        ceilingLevel: Number(r["천장개방감(1~5)"] || 4),
+        virginRoadLevel: Number(r["천장개방감(1~5)"] || 4),
+        freshFlower: String(r["생화연출(Y/N)"] || "Y").toUpperCase() === "Y",
+        foodType: String(r["식사형태"] || "뷔페").trim(),
+        foodScore: Number(r["음식점수(1~5)"] || 4),
+        parkingSpaces: Number(r["주차대수"] || 400),
+        freeParkingHours: Number(r["무료주차시간"] || 3),
+        transitLevel: Number(r["교통접근성(1~5)"] || 3),
+        includeSummary: String(r["기본포함내역"] || "").trim(),
+        lastVerified: String(r["최종확인일"] || "2026-12-16").trim(),
+        adminPrivate: {
+          baseRentalFee: Number(r["[비공개]기본대관료(만원)"] || 300),
+          samedayRentalFee: Number(r["[비공개]당일혜택대관료(만원)"] || 250),
+          mealPriceAdult: Number(r["[비공개]대인식대(원)"] || 60000),
+          drinkIncluded: String(r["[비공개]음주류조건"] || "별도/조건 확인").trim(),
+          isPartnerContract: String(r["[비공개]협약여부(Y/N)"] || "N").toUpperCase() === "Y",
+          promoActive: String(r["[비공개]프로모션적용(Y/N)"] || "N").toUpperCase() === "Y",
+          promoTitle: String(r["[비공개]프로모션명"] || "").trim(),
+          promoDiscountRental: Number(r["[비공개]대관료할인(만원)"] || 0),
+          promoDiscountMeal: Number(r["[비공개]식대할인(원)"] || 0),
+          promoBenefitText: String(r["노출용혜택문구"] || "").trim(),
+          promoValidUntil: String(r["프로모션유효기간"] || "").trim(),
+          adminMemo: String(r["[비공개]관리자메모"] || "").trim()
+        }
+      }));
+      state.venues = parsed;
+      state.compareIds = [];
+      state.editingVenueId = null;
+      saveState();
+      render();
+      alert(`엑셀에서 총 ${parsed.length}개 웨딩홀 데이터를 불러와 반영했습니다.`);
+    } catch (err) {
+      alert("엑셀 파일을 읽는 중 오류가 발생했습니다: " + err.message);
+    }
+    e.target.value = "";
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+render();
+</script>
+</body>
+</html>
