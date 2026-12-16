@@ -758,7 +758,14 @@ const STORAGE_KEY = "wedigy_state_v13";
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      parsed.mode = "user";
+      parsed.step = 0;
+      parsed.activeCatTab = "all";
+      parsed.editingVenueId = null;
+      return parsed;
+    }
   } catch (e) {}
   return {
     mode: "user",
