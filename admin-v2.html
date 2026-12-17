@@ -1,943 +1,368 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>웨디지(WEDIGY) 관리자 페이지 — 웨딩홀 DB & 광고 슬롯 관리</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --bg: #f6f7fb;
-      --surface: #ffffff;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #6b7280;
-      --primary: #1f2937;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --danger: #dc2626;
-      --success: #059669;
-      --radius: 10px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .hidden { display: none !important; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>WEDIGY | 관리자 페이지</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f6f3ef;
+    color: #1f1c1a;
+    line-height: 1.5;
+  }
+  /* 인증 확인 완료 전까지 관리자 화면 숨김 */
+  body.auth-locked #adminApp { display: none !important; }
 
-    /* Auth / Lock Screen */
-    #pin-overlay {
-      position: fixed; inset: 0;
-      background: rgba(17, 24, 39, 0.92);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 9999; padding: 16px;
-    }
-    .pin-card {
-      background: var(--surface);
-      padding: 28px 24px;
-      border-radius: 14px;
-      width: 100%; max-width: 360px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-    }
-    .pin-card h2 { margin: 0 0 6px; font-size: 20px; }
-    .pin-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
-    .auth-field { text-align: left; margin-bottom: 10px; }
-    .auth-field label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
-    .auth-input {
-      width: 100%; padding: 10px 12px; font-size: 14px;
-      border: 1px solid var(--border); border-radius: 8px;
-    }
-    .pin-error { color: var(--danger); font-size: 13px; min-height: 18px; margin: 8px 0; }
-    .auth-divider {
-      margin: 14px 0 10px; font-size: 12px; color: var(--muted);
-      border-top: 1px solid var(--border); padding-top: 12px;
-    }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: #ffffff;
+    border-bottom: 1px solid #e6ddd3;
+    padding: 14px 20px;
+  }
+  .topbar {
+    max-width: 1180px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; color: #8f4a58; }
+  .status-badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: #eef7f2; color: #1f6f50;
+  }
+  .container { max-width: 1180px; margin: 20px auto; padding: 0 20px 60px; }
+  .card {
+    background: #fff; border: 1px solid #e6ddd3; border-radius: 16px;
+    padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(31, 28, 26, 0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 18px; }
+  .btn {
+    border: 1px solid #d9cfc4; background: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn:hover { background: #f5f0ea; }
+  .btn.primary { background: #8f4a58; color: #fff; border-color: #8f4a58; }
+  .btn.danger { background: #fff2f2; color: #b91c1c; border-color: #f8caca; }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
 
-    /* Layout */
-    header {
-      background: var(--primary); color: #fff;
-      padding: 14px 20px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    header .sub { font-size: 12px; color: #d1d5db; }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px 40px; }
-
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 10px 18px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text);
-      border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 14px;
-    }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* Cards & Controls */
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-    .toolbar {
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .search-group { display: flex; gap: 8px; flex: 1; min-width: 240px; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], select, textarea {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
-      font-size: 14px; color: var(--text); background: #fff;
-    }
-    .search-input { flex: 1; min-width: 180px; }
-    button {
-      padding: 8px 14px; border: none; border-radius: 7px;
-      cursor: pointer; font-size: 14px; font-weight: 600;
-      transition: background 0.15s;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: #e5e7eb; color: #111827; }
-    .btn-secondary:hover { background: #d1d5db; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-sm { padding: 6px 11px; font-size: 12px; }
-
-    /* Info banner */
-    .info-banner {
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-      border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
-    }
-
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
-    th, td {
-      padding: 10px 12px; border-bottom: 1px solid var(--border);
-      text-align: left; vertical-align: middle;
-    }
-    th { background: #f9fafb; font-weight: 600; color: #374151; }
-    tr:hover td { background: #f9fafb; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; background: #eef2ff; color: #3730a3;
-    }
-    .badge-off { background: #f3f4f6; color: #6b7280; }
-    .badge-on { background: #d1fae5; color: #065f46; }
-
-    /* Pagination */
-    .pagination {
-      display: flex; align-items: center; justify-content: center;
-      gap: 6px; margin-top: 16px; flex-wrap: wrap;
-    }
-    .page-btn {
-      min-width: 34px; height: 34px; padding: 0 10px;
-      border: 1px solid var(--border); background: #fff; color: var(--text);
-      border-radius: 7px; cursor: pointer; font-weight: 600;
-    }
-    .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .meta-info { font-size: 13px; color: var(--muted); }
-
-    /* Ad Slot Grid */
-    .slot-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 14px;
-    }
-    .slot-card {
-      border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; background: #fff; display: flex; flex-direction: column; gap: 10px;
-    }
-    .slot-header { display: flex; justify-content: space-between; align-items: center; }
-    .slot-title { font-weight: 700; font-size: 15px; }
-    .slot-field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
-    .slot-field input, .slot-field select, .slot-field textarea { width: 100%; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px; z-index: 1000;
-    }
-    .modal {
-      background: #fff; border-radius: 12px; width: 100%; max-width: 500px;
-      padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-    }
-    .modal h3 { margin: 0 0 14px; font-size: 18px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-grid .full { grid-column: 1 / -1; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .toast {
-      position: fixed; bottom: 20px; right: 20px;
-      background: #111827; color: #fff; padding: 10px 16px;
-      border-radius: 8px; font-size: 13px; z-index: 2000;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .grid-form input, .grid-form select {
+    width: 100%; padding: 9px 11px; border: 1px solid #dfd5ca; border-radius: 10px; font-size: 13px;
+  }
+  .table-wrap { overflow-x: auto; border: 1px solid #e6ddd3; border-radius: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #ece4db; text-align: left; }
+  th { background: #f8f4ef; font-weight: 700; }
+  .ad-item {
+    border: 1px solid #e6ddd3; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: center;
+  }
+  .ad-item input { width: 100%; padding: 8px 10px; border: 1px solid #dfd5ca; border-radius: 8px; font-size: 12.5px; }
+  @media (max-width: 760px) { .ad-item { grid-template-columns: 1fr; } }
+</style>
 </head>
-<body>
-
-  <!-- Auth / PIN Lock Screen -->
-  <div id="pin-overlay">
-    <div class="pin-card">
-      <h2>웨디지 관리자 로그인</h2>
-      <p>직원 계정(이메일·비밀번호)으로 로그인하면 기기 간 DB가 공유됩니다.</p>
-      <form id="firebase-login-form" onsubmit="return loginWithFirebase(event)">
-        <div class="auth-field">
-          <label for="staff-email">직원 이메일</label>
-          <input type="email" id="staff-email" class="auth-input" placeholder="staff@wedigy.kr" autocomplete="email" />
-        </div>
-        <div class="auth-field">
-          <label for="staff-password">비밀번호</label>
-          <input type="password" id="staff-password" class="auth-input" placeholder="비밀번호 입력" autocomplete="current-password" />
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%">직원 계정 로그인</button>
-      </form>
-
-      <div class="auth-divider">또는 로컬 PIN 접속 (기본: 0224)</div>
-      <div style="display:flex; gap:8px;">
-        <input type="password" id="pin-input" class="auth-input" style="text-align:center; letter-spacing:4px;" maxlength="8" placeholder="PIN (0224)" />
-        <button type="button" class="btn-secondary btn-sm" onclick="verifyPin()">PIN 접속</button>
-      </div>
-      <div id="pin-error" class="pin-error"></div>
-    </div>
-  </div>
-
-  <!-- Header -->
+<body class="auth-locked">
+<div id="adminApp">
   <header>
-    <div>
-      <h1>웨디지(WEDIGY) 관리자 페이지</h1>
-      <div class="sub" id="sync-status-sub">Firebase(wedigy-2fc98) 동기화 준비 중 · 엑셀 누적 추가 지원</div>
-    </div>
-    <div class="header-actions">
-      <button class="btn-success btn-sm" onclick="document.getElementById('import-excel').click()">엑셀 누적 추가(.xlsx/.csv)</button>
-      <input type="file" id="import-excel" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcelFile(event)" />
-      <button class="btn-secondary btn-sm" onclick="exportExcelFile()">엑셀 내보내기</button>
-      <button class="btn-secondary btn-sm" onclick="exportAllJSON()">JSON 백업</button>
-      <button class="btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">JSON 불러오기</button>
-      <input type="file" id="import-file" accept=".json" class="hidden" onchange="importAllJSON(event)" />
-      <button class="btn-danger btn-sm" onclick="lockAdmin()">잠금/로그아웃</button>
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="brand-title">WEDIGY 관리자 콘솔</span>
+        <span id="dbStatusBadge" class="status-badge">Firebase 연결 확인 중...</span>
+        <span id="adminUserLabel" style="font-size:12px;color:#665e57;"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="./index.html" class="btn sm">사용자 화면 보기</a>
+        <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">잠금 / 로그아웃</button>
+      </div>
     </div>
   </header>
 
   <div class="container">
-    <!-- Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-halls" onclick="switchTab('halls')">웨딩홀 목록 관리</button>
-      <button class="tab-btn" id="tab-ads" onclick="switchTab('ads')">광고 슬롯 관리 (9개)</button>
-    </div>
-
-    <!-- Section 1: Halls -->
-    <section id="section-halls" class="card">
-      <div class="info-banner">
-        <strong>누적 추가(Append) & 기기 공유 안내:</strong>
-        <strong>엑셀 누적 추가</strong>를 누르면 기존 웨딩홀을 지우지 않고 뒤에 추가하며, 동일 <code>지역 + 웨딩홀명</code>은 중복 추가 대신 최신 금액/비고로 업데이트합니다. 저장된 데이터는 Firestore(<code>wedigy_halls</code>)와 로컬 저장소에 함께 반영됩니다.
-      </div>
-
-      <div class="toolbar">
-        <div class="search-group">
-          <input type="text" id="hall-search" class="search-input" placeholder="Find: 홀 이름, 지역, 메모 검색..." oninput="onSearchChange()" />
-          <select id="hall-region-filter" onchange="onSearchChange()">
-            <option value="">전체 지역</option>
+    <div class="card">
+      <h2>웨딩홀 추가 / DB 저장</h2>
+      <form id="addVenueForm" onsubmit="return window.handleAddVenue(event)">
+        <div class="grid-form">
+          <input id="vSido" type="text" placeholder="시/도 (예: 전라북도)" required />
+          <input id="vSigungu" type="text" placeholder="시/군/구 (예: 전주시)" required />
+          <input id="vName" type="text" placeholder="웨딩홀명 (예: 더메이 웨딩홀)" required />
+          <input id="vHallName" type="text" placeholder="홀명 (예: 그랜드홀)" required />
+          <select id="vTier">
+            <option value="실속·가성비급">실속·가성비급</option>
+            <option value="표준·균형급" selected>표준·균형급</option>
+            <option value="프리미엄·컨벤션급">프리미엄·컨벤션급</option>
+            <option value="하이엔드·호텔급">하이엔드·호텔급</option>
           </select>
-          <select id="hall-page-size" onchange="onPageSizeChange()">
-            <option value="10">10개씩 보기</option>
-            <option value="20">20개씩 보기</option>
-            <option value="50">50개씩 보기</option>
-            <option value="100">100개씩 보기</option>
-          </select>
+          <input id="vMealPrice" type="number" placeholder="식대(원, 예: 55000)" />
+          <input id="vRentalFee" type="number" placeholder="대관료(만원, 예: 300)" />
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <span class="meta-info" id="hall-count-info">총 0건</span>
-          <button class="btn-primary" onclick="openHallModal()">+ 웨딩홀 추가</button>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn primary">+ 웨딩홀 추가 및 DB 저장</button>
+          <button type="button" class="btn" onclick="window.pushAllToRealtimeDB()">전체 목록 Realtime DB 동기화</button>
         </div>
-      </div>
+      </form>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th style="width:60px;">번호</th>
               <th>지역</th>
-              <th>웨딩홀명</th>
-              <th>식대(1인)</th>
-              <th>대관료</th>
-              <th>최소보증</th>
-              <th>비고</th>
-              <th style="width:130px;">관리</th>
+              <th>웨딩홀 / 홀명</th>
+              <th>체급</th>
+              <th>식대 / 대관료</th>
+              <th>관리</th>
             </tr>
           </thead>
-          <tbody id="hall-tbody"></tbody>
+          <tbody id="venueTableBody"></tbody>
         </table>
       </div>
+    </div>
 
-      <div class="pagination" id="hall-pagination"></div>
-    </section>
-
-    <!-- Section 2: Ad Slots -->
-    <section id="section-ads" class="card hidden">
-      <div class="toolbar">
-        <div>
-          <strong style="font-size:16px;">광고 슬롯 설정 (총 9개)</strong>
-          <div class="meta-info">광고가 등록되어 활성화되어도 이 관리 화면에서는 항상 보이고 수정/삭제할 수 있습니다.</div>
-        </div>
-        <button class="btn-success" onclick="saveAdSlots()">광고 설정 전체 저장</button>
-      </div>
-      <div class="slot-grid" id="ad-slot-grid"></div>
-    </section>
-  </div>
-
-  <!-- Hall Edit/Add Modal -->
-  <div id="hall-modal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h3 id="modal-title">웨딩홀 정보 수정</h3>
-      <input type="hidden" id="edit-hall-id" />
-      <div class="form-grid">
-        <div>
-          <label>지역</label>
-          <input type="text" id="edit-region" placeholder="예: 전주, 서울, 경기" />
-        </div>
-        <div>
-          <label>웨딩홀명</label>
-          <input type="text" id="edit-name" placeholder="예: 더메이 웨딩홀" />
-        </div>
-        <div>
-          <label>식대 (원)</label>
-          <input type="number" id="edit-meal" placeholder="예: 55000" />
-        </div>
-        <div>
-          <label>대관료 (원)</label>
-          <input type="number" id="edit-rental" placeholder="예: 3000000" />
-        </div>
-        <div>
-          <label>최소보증인원 (명)</label>
-          <input type="number" id="edit-min-guests" placeholder="예: 200" />
-        </div>
-        <div class="full">
-          <label>비고 / 메모</label>
-          <textarea id="edit-note" rows="2" placeholder="특이사항, 주차, 견적 메모 등"></textarea>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeHallModal()">취소</button>
-        <button class="btn-primary" onclick="saveHallModal()">저장</button>
+    <div class="card">
+      <h2>광고 슬롯 설정 (Realtime DB 동기화)</h2>
+      <div id="adSlotsList"></div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn primary" onclick="window.saveAdSlots()">광고 설정 저장</button>
       </div>
     </div>
   </div>
+</div>
 
-  <div id="toast" class="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="./firebase-config.js"></script>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      getDocs,
-      doc,
-      setDoc,
-      deleteDoc,
-      writeBatch
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+<script>
+(function() {
+  const AUTH_SESSION_KEY = "wedigy_admin_auth";
+  const STORAGE_KEY_HALLS = "wedigy_halls_v1";
+  const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyB3yrXEKm_FAyGIhfPYTYEMPkJ16pRKm7M",
-      authDomain: "wedigy-2fc98.firebaseapp.com",
-      projectId: "wedigy-2fc98",
-      storageBucket: "wedigy-2fc98.firebasestorage.app",
-      messagingSenderId: "1003133517014",
-      appId: "1:1003133517014:web:532a71984f16e713fcdd77",
-      measurementId: "G-7V27736CRJ"
-    };
+  const DEFAULT_SLOTS = [
+    "상단 메인 리더보드 배너",
+    "설문·단계 하단 가로 배너",
+    "추천 결과 1차 인피드 배너",
+    "추천 결과 2차 인피드 배너",
+    "우측 사이드 상단 세로 배너",
+    "우측 사이드 중단 카드 배너",
+    "우측 사이드 3단 카드 배너",
+    "우측 사이드 4단 카드 배너",
+    "우측 사이드 최하단 연장 배너"
+  ];
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+  let venues = [];
+  let adSlots = DEFAULT_SLOTS.map((name, i) => ({
+    id: "slot-" + i,
+    label: name,
+    enabled: false,
+    type: "banner",
+    codeOrImg: "",
+    linkUrl: ""
+  }));
 
-    window.__wedigyFirebase = {
-      auth,
-      db,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged,
-      collection,
-      getDocs,
-      doc,
-      setDoc,
-      deleteDoc,
-      writeBatch
-    };
+  function blockAndRedirect() {
+    try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+    window.location.replace("./index.html");
+  }
 
-    onAuthStateChanged(auth, async (user) => {
-      const sub = document.getElementById("sync-status-sub");
-      if (user) {
-        if (sub) sub.textContent = `Firebase 연결됨 (${user.email}) · 기기 간 DB 공유 활성`;
-        document.getElementById("pin-overlay").classList.add("hidden");
-        await window.syncFromCloudAndInit();
-      } else {
-        if (sub) sub.textContent = "Firebase 로그아웃 상태 · 로컬 저장소 모드";
-      }
-    });
-  </script>
-
-  <script>
-    const ADMIN_PIN = '0224';
-    const STORAGE_KEY_HALLS = 'wedigy_halls_v1';
-    const STORAGE_KEY_ADS = 'wedigy_ads_v1';
-
-    let halls = [];
-    let adSlots = [];
-    let currentPage = 1;
-    let pageSize = 10;
-    let isInitialized = false;
-
-    const defaultHalls = [
-      { id: 1, region: '전주', name: '더메이 웨딩홀', meal: 55000, rental: 3000000, minGuests: 200, note: '샘플 데이터' },
-      { id: 2, region: '전주', name: '아름다운 웨딩홀', meal: 52000, rental: 2500000, minGuests: 200, note: '샘플 데이터' }
-    ];
-
-    const defaultAdSlots = Array.from({ length: 9 }, (_, i) => ({
-      id: i + 1,
-      label: `슬롯 ${i + 1}`,
-      enabled: false,
-      type: 'adsense',
-      codeOrImg: '',
-      linkUrl: '',
-      memo: ''
-    }));
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2500);
+  function verifyAccess() {
+    const rawSession = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if (!rawSession) {
+      blockAndRedirect();
+      return;
     }
 
-    async function loginWithFirebase(e) {
-      if (e) e.preventDefault();
-      const email = (document.getElementById('staff-email').value || '').trim();
-      const password = (document.getElementById('staff-password').value || '').trim();
-      const errEl = document.getElementById('pin-error');
-      errEl.textContent = '';
+    if (!window.wedigyAuth) {
+      blockAndRedirect();
+      return;
+    }
 
-      const fb = window.__wedigyFirebase;
-      if (!fb) {
-        errEl.textContent = 'Firebase 모듈 로딩 중입니다. 잠시 후 다시 시도하세요.';
-        return false;
+    window.wedigyAuth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        blockAndRedirect();
+        return;
       }
 
+      document.body.classList.remove("auth-locked");
+      const userLbl = document.getElementById("adminUserLabel");
+      if (userLbl) userLbl.textContent = "로그인 계정: " + user.email;
+
+      await loadAdminData();
+    });
+  }
+
+  async function loadAdminData() {
+    const badge = document.getElementById("dbStatusBadge");
+    try {
+      const localHalls = localStorage.getItem(STORAGE_KEY_HALLS);
+      if (localHalls) venues = JSON.parse(localHalls);
+    } catch (e) {}
+
+    try {
+      const localAds = localStorage.getItem(STORAGE_KEY_ADS);
+      if (localAds) adSlots = JSON.parse(localAds);
+    } catch (e) {}
+
+    if (window.wedigyDb) {
       try {
-        await fb.signInWithEmailAndPassword(fb.auth, email, password);
-        document.getElementById('pin-overlay').classList.add('hidden');
-        await syncFromCloudAndInit();
-        showToast('직원 계정으로 로그인되었습니다.');
+        const [hSnap, aSnap] = await Promise.all([
+          window.wedigyDb.ref("wedigy_halls").once("value"),
+          window.wedigyDb.ref("wedigy_ads").once("value")
+        ]);
+        const dbHalls = hSnap.val();
+        if (Array.isArray(dbHalls) && dbHalls.length) {
+          venues = dbHalls;
+          localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+        }
+        const dbAds = aSnap.val();
+        if (Array.isArray(dbAds) && dbAds.length) {
+          adSlots = dbAds;
+          localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
+        }
+        if (badge) badge.textContent = "Realtime DB 연결됨";
       } catch (err) {
-        errEl.textContent = '로그인 실패: 이메일 또는 비밀번호를 확인하세요.';
-      }
-      return false;
-    }
-
-    function verifyPin() {
-      const val = document.getElementById('pin-input').value.trim();
-      if (val === ADMIN_PIN) {
-        document.getElementById('pin-overlay').classList.add('hidden');
-        document.getElementById('pin-error').textContent = '';
-        syncFromCloudAndInit();
-      } else {
-        document.getElementById('pin-error').textContent = 'PIN 번호가 올바르지 않습니다.';
+        if (badge) badge.textContent = "로컬 캐시 모드";
       }
     }
 
-    async function lockAdmin() {
-      document.getElementById('pin-input').value = '';
-      document.getElementById('staff-password').value = '';
-      document.getElementById('pin-overlay').classList.remove('hidden');
-      const fb = window.__wedigyFirebase;
-      if (fb && fb.auth && fb.auth.currentUser) {
-        try { await fb.signOut(fb.auth); } catch (e) {}
-      }
+    renderVenueTable();
+    renderAdSlots();
+  }
+
+  function renderVenueTable() {
+    const tbody = document.getElementById("venueTableBody");
+    if (!tbody) return;
+    if (!venues.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#777;">등록된 웨딩홀이 없습니다. 위 폼에서 추가하거나 index에서 가져오세요.</td></tr>`;
+      return;
     }
+    tbody.innerHTML = venues.slice(0, 100).map((v, idx) => {
+      const meal = v.adminPrivate && v.adminPrivate.mealPriceAdult ? Number(v.adminPrivate.mealPriceAdult).toLocaleString() + "원" : "-";
+      const rental = v.adminPrivate && v.adminPrivate.baseRentalFee !== undefined ? v.adminPrivate.baseRentalFee + "만원" : "-";
+      return `
+        <tr>
+          <td>${v.sido || v.region || ""} ${v.sigungu || ""}</td>
+          <td><strong>${v.name}</strong> · ${v.hallName || ""}</td>
+          <td>${v.tierGrade || "표준"}</td>
+          <td>식대 ${meal} / 대관 ${rental}</td>
+          <td><button type="button" class="btn sm danger" onclick="window.deleteVenue(${idx})">삭제</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
 
-    document.getElementById('pin-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') verifyPin();
-    });
-
-    function loadLocalData() {
-      try {
-        const savedHalls = localStorage.getItem(STORAGE_KEY_HALLS);
-        halls = savedHalls ? JSON.parse(savedHalls) : [...defaultHalls];
-      } catch (e) {
-        halls = [...defaultHalls];
-      }
-      try {
-        const savedAds = localStorage.getItem(STORAGE_KEY_ADS);
-        adSlots = savedAds ? JSON.parse(savedAds) : [...defaultAdSlots];
-      } catch (e) {
-        adSlots = [...defaultAdSlots];
-      }
-    }
-
-    function saveLocalHalls() {
-      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(halls));
-    }
-
-    async function syncHallsToFirestore(items) {
-      const fb = window.__wedigyFirebase;
-      if (!fb || !fb.auth || !fb.auth.currentUser) return;
-      try {
-        const batch = fb.writeBatch(fb.db);
-        items.forEach((h, idx) => {
-          const docId = String(h.id || `hall-${idx + 1}`);
-          const ref = fb.doc(fb.db, 'wedigy_halls', docId);
-          batch.set(ref, { ...h, id: h.id || docId, updatedAt: new Date().toISOString() }, { merge: true });
-        });
-        await batch.commit();
-      } catch (e) {
-        console.warn('Firestore 웨딩홀 저장 오류:', e);
-      }
-    }
-
-    async function deleteHallFromFirestore(id) {
-      const fb = window.__wedigyFirebase;
-      if (!fb || !fb.auth || !fb.auth.currentUser) return;
-      try {
-        await fb.deleteDoc(fb.doc(fb.db, 'wedigy_halls', String(id)));
-      } catch (e) {
-        console.warn('Firestore 웨딩홀 삭제 오류:', e);
-      }
-    }
-
-    async function syncFromCloudAndInit() {
-      loadLocalData();
-      const fb = window.__wedigyFirebase;
-      if (fb && fb.auth && fb.auth.currentUser) {
-        try {
-          const hallSnap = await fb.getDocs(fb.collection(fb.db, 'wedigy_halls'));
-          if (!hallSnap.empty) {
-            const cloudHalls = [];
-            hallSnap.forEach(d => cloudHalls.push({ id: d.id, ...d.data() }));
-            halls = cloudHalls;
-            saveLocalHalls();
-          }
-          const adsSnap = await fb.getDocs(fb.collection(fb.db, 'wedigy_ads'));
-          if (!adsSnap.empty) {
-            const cloudAds = [];
-            adsSnap.forEach(d => cloudAds.push({ id: Number(d.id) || d.id, ...d.data() }));
-            cloudAds.sort((a, b) => Number(a.id) - Number(b.id));
-            if (cloudAds.length === 9) {
-              adSlots = cloudAds;
-              localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
-            }
-          }
-        } catch (e) {
-          console.warn('Firestore 초기 동기화 실패:', e);
-        }
-      }
-      populateRegionFilter();
-      renderHalls();
-      renderAdSlots();
-      isInitialized = true;
-    }
-    window.syncFromCloudAndInit = syncFromCloudAndInit;
-
-    async function saveAdSlots() {
-      const updated = adSlots.map(slot => {
-        const idx = slot.id;
-        return {
-          id: idx,
-          label: document.getElementById(`ad-label-${idx}`).value.trim() || `슬롯 ${idx}`,
-          enabled: document.getElementById(`ad-enabled-${idx}`).checked,
-          type: document.getElementById(`ad-type-${idx}`).value,
-          codeOrImg: document.getElementById(`ad-code-${idx}`).value.trim(),
-          linkUrl: document.getElementById(`ad-link-${idx}`).value.trim(),
-          memo: document.getElementById(`ad-memo-${idx}`).value.trim()
-        };
-      });
-      adSlots = updated;
-      localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
-
-      const fb = window.__wedigyFirebase;
-      if (fb && fb.auth && fb.auth.currentUser) {
-        try {
-          const batch = fb.writeBatch(fb.db);
-          adSlots.forEach(s => {
-            batch.set(fb.doc(fb.db, 'wedigy_ads', String(s.id)), s, { merge: true });
-          });
-          await batch.commit();
-        } catch (e) {
-          console.warn('Firestore 광고 저장 오류:', e);
-        }
-      }
-
-      renderAdSlots();
-      showToast('광고 슬롯 9개 설정이 저장되었습니다.');
-    }
-
-    function switchTab(tab) {
-      document.getElementById('tab-halls').classList.toggle('active', tab === 'halls');
-      document.getElementById('tab-ads').classList.toggle('active', tab === 'ads');
-      document.getElementById('section-halls').classList.toggle('hidden', tab !== 'halls');
-      document.getElementById('section-ads').classList.toggle('hidden', tab !== 'ads');
-    }
-
-    function populateRegionFilter() {
-      const select = document.getElementById('hall-region-filter');
-      const current = select.value;
-      const regions = Array.from(new Set(halls.map(h => h.region).filter(Boolean))).sort();
-      select.innerHTML = '<option value="">전체 지역</option>' +
-        regions.map(r => `<option value="${r}">${r}</option>`).join('');
-      select.value = current;
-    }
-
-    function getFilteredHalls() {
-      const q = document.getElementById('hall-search').value.trim().toLowerCase();
-      const region = document.getElementById('hall-region-filter').value;
-      return halls.filter(h => {
-        if (region && h.region !== region) return false;
-        if (!q) return true;
-        return [h.name, h.region, h.note].some(v => String(v || '').toLowerCase().includes(q));
-      });
-    }
-
-    function onSearchChange() {
-      currentPage = 1;
-      renderHalls();
-    }
-
-    function onPageSizeChange() {
-      pageSize = parseInt(document.getElementById('hall-page-size').value, 10) || 10;
-      currentPage = 1;
-      renderHalls();
-    }
-
-    function renderHalls() {
-      const filtered = getFilteredHalls();
-      const total = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(total / pageSize));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      document.getElementById('hall-count-info').textContent = `검색 결과 ${total}건 / 전체 ${halls.length}건`;
-
-      const start = (currentPage - 1) * pageSize;
-      const pageItems = filtered.slice(start, start + pageSize);
-
-      const tbody = document.getElementById('hall-tbody');
-      if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280; padding:24px;">조건에 맞는 웨딩홀이 없습니다.</td></tr>';
-      } else {
-        tbody.innerHTML = pageItems.map((h, i) => `
-          <tr>
-            <td>${start + i + 1}</td>
-            <td><span class="badge">${h.region || '-'}</span></td>
-            <td><strong>${h.name || '-'}</strong></td>
-            <td>${Number(h.meal || 0).toLocaleString()}원</td>
-            <td>${Number(h.rental || 0).toLocaleString()}원</td>
-            <td>${Number(h.minGuests || 0).toLocaleString()}명</td>
-            <td>${h.note || '-'}</td>
-            <td>
-              <button class="btn-secondary btn-sm" onclick="openHallModal('${h.id}')">수정</button>
-              <button class="btn-danger btn-sm" onclick="deleteHall('${h.id}')">삭제</button>
-            </td>
-          </tr>
-        `).join('');
-      }
-
-      renderPagination(totalPages);
-    }
-
-    function renderPagination(totalPages) {
-      const el = document.getElementById('hall-pagination');
-      let html = '';
-      html += `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">이전</button>`;
-      for (let p = 1; p <= totalPages; p++) {
-        html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
-      }
-      html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">다음</button>`;
-      el.innerHTML = html;
-    }
-
-    function goPage(p) {
-      currentPage = p;
-      renderHalls();
-    }
-
-    function openHallModal(id = null) {
-      const modal = document.getElementById('hall-modal');
-      if (id === null) {
-        document.getElementById('modal-title').textContent = '웨딩홀 신규 추가';
-        document.getElementById('edit-hall-id').value = '';
-        document.getElementById('edit-region').value = '';
-        document.getElementById('edit-name').value = '';
-        document.getElementById('edit-meal').value = '';
-        document.getElementById('edit-rental').value = '';
-        document.getElementById('edit-min-guests').value = '';
-        document.getElementById('edit-note').value = '';
-      } else {
-        const h = halls.find(x => String(x.id) === String(id));
-        if (!h) return;
-        document.getElementById('modal-title').textContent = '웨딩홀 정보 수정';
-        document.getElementById('edit-hall-id').value = h.id;
-        document.getElementById('edit-region').value = h.region || '';
-        document.getElementById('edit-name').value = h.name || '';
-        document.getElementById('edit-meal').value = h.meal || '';
-        document.getElementById('edit-rental').value = h.rental || '';
-        document.getElementById('edit-min-guests').value = h.minGuests || '';
-        document.getElementById('edit-note').value = h.note || '';
-      }
-      modal.classList.remove('hidden');
-    }
-
-    function closeHallModal() {
-      document.getElementById('hall-modal').classList.add('hidden');
-    }
-
-    async function saveHallModal() {
-      const idVal = document.getElementById('edit-hall-id').value;
-      const data = {
-        region: document.getElementById('edit-region').value.trim(),
-        name: document.getElementById('edit-name').value.trim(),
-        meal: Number(document.getElementById('edit-meal').value) || 0,
-        rental: Number(document.getElementById('edit-rental').value) || 0,
-        minGuests: Number(document.getElementById('edit-min-guests').value) || 0,
-        note: document.getElementById('edit-note').value.trim()
-      };
-      if (!data.name) {
-        alert('웨딩홀명을 입력하세요.');
-        return;
-      }
-
-      if (idVal) {
-        let updatedItem = null;
-        halls = halls.map(h => {
-          if (String(h.id) === String(idVal)) {
-            updatedItem = { ...h, ...data };
-            return updatedItem;
-          }
-          return h;
-        });
-        saveLocalHalls();
-        if (updatedItem) await syncHallsToFirestore([updatedItem]);
-        showToast('웨딩홀 정보가 수정되었습니다.');
-      } else {
-        const nextId = `hall-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        const newItem = { id: nextId, ...data };
-        halls.push(newItem);
-        saveLocalHalls();
-        await syncHallsToFirestore([newItem]);
-        showToast('웨딩홀이 추가되었습니다.');
-      }
-      populateRegionFilter();
-      renderHalls();
-      closeHallModal();
-    }
-
-    async function deleteHall(id) {
-      if (!confirm('이 웨딩홀을 삭제할까요?')) return;
-      halls = halls.filter(h => String(h.id) !== String(id));
-      saveLocalHalls();
-      await deleteHallFromFirestore(id);
-      populateRegionFilter();
-      renderHalls();
-      showToast('삭제되었습니다.');
-    }
-
-    function renderAdSlots() {
-      const grid = document.getElementById('ad-slot-grid');
-      grid.innerHTML = adSlots.map(slot => `
-        <div class="slot-card">
-          <div class="slot-header">
-            <span class="slot-title">#${slot.id} ${slot.label}</span>
-            <span class="badge ${slot.enabled ? 'badge-on' : 'badge-off'}">${slot.enabled ? '노출 중' : '꺼짐'}</span>
-          </div>
-          <div class="slot-field">
-            <label>슬롯 표시명</label>
-            <input type="text" id="ad-label-${slot.id}" value="${slot.label}" />
-          </div>
-          <div class="slot-field" style="display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" id="ad-enabled-${slot.id}" ${slot.enabled ? 'checked' : ''} style="width:auto;" />
-            <label for="ad-enabled-${slot.id}" style="margin:0; cursor:pointer;">광고 노출 활성화</label>
-          </div>
-          <div class="slot-field">
-            <label>광고 유형</label>
-            <select id="ad-type-${slot.id}">
-              <option value="adsense" ${slot.type === 'adsense' ? 'selected' : ''}>애드센스 코드</option>
-              <option value="banner" ${slot.type === 'banner' ? 'selected' : ''}>직접 배너 이미지 URL</option>
-            </select>
-          </div>
-          <div class="slot-field">
-            <label>광고 코드 또는 이미지 URL</label>
-            <textarea id="ad-code-${slot.id}" rows="2" placeholder="애드센스 <ins> 코드 또는 배너 이미지 주소">${slot.codeOrImg || ''}</textarea>
-          </div>
-          <div class="slot-field">
-            <label>클릭 이동 링크 (직접 배너용)</label>
-            <input type="url" id="ad-link-${slot.id}" value="${slot.linkUrl || ''}" placeholder="https://..." />
-          </div>
-          <div class="slot-field">
-            <label>관리 메모</label>
-            <input type="text" id="ad-memo-${slot.id}" value="${slot.memo || ''}" placeholder="예: 상단 배너, 업체명/만료일" />
-          </div>
+  function renderAdSlots() {
+    const wrap = document.getElementById("adSlotsList");
+    if (!wrap) return;
+    wrap.innerHTML = adSlots.map((s, i) => `
+      <div class="ad-item">
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;">
+            <input type="checkbox" id="adEn_${i}" ${s.enabled ? "checked" : ""} /> 사용 (${s.label})
+          </label>
         </div>
-      `).join('');
-    }
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="adImg_${i}" placeholder="배너 이미지 URL (./banner.png 등)" value="${s.codeOrImg || ""}" />
+          <input type="text" id="adLink_${i}" placeholder="클릭 이동 링크 URL (선택)" value="${s.linkUrl || ""}" />
+        </div>
+        <div style="font-size:11.5px;color:#666;">슬롯 #${i + 1}</div>
+      </div>
+    `).join("");
+  }
 
-    function toNumber(val) {
-      if (typeof val === 'number') return val;
-      const cleaned = String(val || '').replace(/[^0-9.-]/g, '');
-      return Number(cleaned) || 0;
-    }
+  window.handleAddVenue = async function(e) {
+    e.preventDefault();
+    const sido = document.getElementById("vSido").value.trim();
+    const sigungu = document.getElementById("vSigungu").value.trim();
+    const name = document.getElementById("vName").value.trim();
+    const hallName = document.getElementById("vHallName").value.trim();
+    const tierGrade = document.getElementById("vTier").value;
+    const mealPriceAdult = Number(document.getElementById("vMealPrice").value) || 50000;
+    const baseRentalFee = Number(document.getElementById("vRentalFee").value) || 0;
 
-    function normalizeKey(region, name) {
-      return `${String(region || '').trim().toLowerCase()}__${String(name || '').trim().toLowerCase()}`;
-    }
-
-    function importExcelFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        alert('엑셀 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');
-        return;
+    const newItem = {
+      id: "v-custom-" + Date.now(),
+      region: sido,
+      sido,
+      sigungu,
+      name,
+      hallName,
+      tierGrade,
+      address: `${sido} ${sigungu}`,
+      floor: hallName,
+      interiorStyle: "모던/미니멀 세련됨",
+      ceilingLevel: 3,
+      virginRoadLevel: 3,
+      freshFlower: false,
+      foodType: "뷔페",
+      foodScore: 3,
+      parkingSpaces: 400,
+      freeParkingHours: 3,
+      transitLevel: 3,
+      lastVerified: new Date().toISOString().slice(0, 10),
+      adminPrivate: {
+        baseRentalFee,
+        samedayRentalFee: baseRentalFee,
+        mealPriceAdult
       }
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-          if (!rows.length) {
-            alert('시트에 데이터가 없습니다.');
-            return;
-          }
-          const incoming = rows.map((row) => ({
-            region: String(row['지역'] || row['시도'] || row['region'] || row['도시'] || '').trim(),
-            name: String(row['웨딩홀명'] || row['홀명'] || row['이름'] || row['name'] || '').trim(),
-            meal: toNumber(row['식대'] || row['식대(1인)'] || row['대인식대(원)'] || row['meal'] || 0),
-            rental: toNumber(row['대관료'] || row['기본대관료(만원)'] || row['rental'] || 0),
-            minGuests: toNumber(row['최소보증'] || row['최소보증인원'] || row['보증인원'] || row['minGuests'] || 0),
-            note: String(row['비고'] || row['메모'] || row['note'] || '').trim()
-          })).filter(h => h.name);
+    };
 
-          if (!incoming.length) {
-            alert('유효한 웨딩홀명 컬럼을 찾지 못했습니다. (헤더: 지역, 웨딩홀명, 식대, 대관료, 최소보증, 비고)');
-            return;
-          }
-
-          // 누적 추가(Append) + 동일 지역/웨딩홀명 중복 시 최신 정보로 갱신
-          let addedCount = 0;
-          let updatedCount = 0;
-          const touched = [];
-          const indexMap = new Map();
-          halls.forEach((h, idx) => indexMap.set(normalizeKey(h.region, h.name), idx));
-
-          incoming.forEach((item) => {
-            const key = normalizeKey(item.region, item.name);
-            if (indexMap.has(key)) {
-              const existingIdx = indexMap.get(key);
-              const merged = {
-                ...halls[existingIdx],
-                ...item,
-                id: halls[existingIdx].id
-              };
-              halls[existingIdx] = merged;
-              touched.push(merged);
-              updatedCount += 1;
-            } else {
-              const newItem = {
-                id: item.id || `hall-${Date.now()}-${addedCount}-${Math.floor(Math.random() * 1000)}`,
-                ...item
-              };
-              indexMap.set(key, halls.length);
-              halls.push(newItem);
-              touched.push(newItem);
-              addedCount += 1;
-            }
-          });
-
-          currentPage = 1;
-          saveLocalHalls();
-          await syncHallsToFirestore(touched);
-          populateRegionFilter();
-          renderHalls();
-          showToast(`누적 반영 완료: 신규 ${addedCount}건 추가, 중복 ${updatedCount}건 갱신 (총 ${halls.length}건)`);
-        } catch (err) {
-          alert('엑셀 파일을 읽는 중 오류가 발생했습니다.');
-        }
-      };
-      reader.readAsArrayBuffer(file);
-      event.target.value = '';
+    venues.unshift(newItem);
+    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+    if (window.wedigyDb) {
+      await window.wedigyDb.ref("wedigy_halls").set(venues);
     }
+    document.getElementById("addVenueForm").reset();
+    renderVenueTable();
+    alert("웨딩홀이 추가되고 DB에 저장되었습니다.");
+    return false;
+  };
 
-    function exportExcelFile() {
-      if (typeof XLSX === 'undefined') {
-        alert('엑셀 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');
-        return;
-      }
-      const rows = halls.map(h => ({
-        '지역': h.region || '',
-        '웨딩홀명': h.name || '',
-        '식대': Number(h.meal || 0),
-        '대관료': Number(h.rental || 0),
-        '최소보증': Number(h.minGuests || 0),
-        '비고': h.note || ''
-      }));
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, '웨딩홀목록');
-      XLSX.writeFile(wb, 'wedigy-halls.xlsx');
-      showToast('엑셀 파일로 내보냈습니다.');
+  window.deleteVenue = async function(index) {
+    if (!confirm("해당 웨딩홀을 삭제할까요?")) return;
+    venues.splice(index, 1);
+    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+    if (window.wedigyDb) {
+      await window.wedigyDb.ref("wedigy_halls").set(venues);
     }
+    renderVenueTable();
+  };
 
-    function exportAllJSON() {
-      const payload = { halls, adSlots, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'wedigy-admin-backup.json';
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('JSON 백업 파일을 다운로드했습니다.');
+  window.pushAllToRealtimeDB = async function() {
+    if (!window.wedigyDb) {
+      alert("Realtime DB 연결 객체가 없습니다.");
+      return;
     }
+    await window.wedigyDb.ref("wedigy_halls").set(venues);
+    alert("현재 웨딩홀 목록이 Realtime DB에 동기화되었습니다.");
+  };
 
-    function importAllJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data.halls)) {
-            halls = data.halls;
-            currentPage = 1;
-            saveLocalHalls();
-            await syncHallsToFirestore(halls);
-          }
-          if (Array.isArray(data.adSlots)) {
-            adSlots = data.adSlots;
-            localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
-          }
-          populateRegionFilter();
-          renderHalls();
-          renderAdSlots();
-          showToast(`JSON 백업 데이터를 불러왔습니다. (웨딩홀 ${halls.length}건)`);
-        } catch (err) {
-          alert('올바른 JSON 백업 파일이 아닙니다.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
+  window.saveAdSlots = async function() {
+    adSlots = adSlots.map((s, i) => ({
+      ...s,
+      enabled: !!document.getElementById(`adEn_${i}`).checked,
+      codeOrImg: document.getElementById(`adImg_${i}`).value.trim(),
+      linkUrl: document.getElementById(`adLink_${i}`).value.trim()
+    }));
+    localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
+    if (window.wedigyDb) {
+      await window.wedigyDb.ref("wedigy_ads").set(adSlots);
     }
-  </script>
+    alert("광고 슬롯 설정이 저장되었습니다.");
+  };
+
+  window.logoutAdmin = async function() {
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+    if (window.wedigyAuth) {
+      try { await window.wedigyAuth.signOut(); } catch (e) {}
+    }
+    window.location.replace("./index.html");
+  };
+
+  verifyAccess();
+})();
+</script>
 </body>
 </html>
