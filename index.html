@@ -207,10 +207,11 @@
 <body>
 <header>
   <div class="topbar">
-    <div class="brand" role="button" tabindex="0" onclick="window.goHome(); return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.goHome();}" title="첫 화면으로 이동">
-      <strong>WEDIGY · 웨디지</strong>
-      <span>쉬운 웨딩 견적 큐레이션 · 내 취향에 딱 맞는 웨딩홀 매칭</span>
-    </div>
+    <div class="brand" role="button" tabindex="0" onclick="window.goHome(); return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.goHome();}" style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;">
+        <img src="./logo.png" alt="WEDIGY 로고" style="height:36px;width:auto;object-fit:contain;" />
+        <strong style="font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;letter-spacing:0.06em;color:#9A7B56;">WEDIGY</strong>
+        <span>쉬운 웨딩 견적 큐레이션 · 내 취향에 딱 맞는 웨딩홀 매칭</span>
+      </div>
     <div class="nav-actions">
       <button class="btn sm active" id="tabUserBtn" onclick="window.goHome()">맞춤 추천</button>
       <button type="button" class="btn sm" onclick="window.openStaffLoginModal()">관리자 로그인</button>
