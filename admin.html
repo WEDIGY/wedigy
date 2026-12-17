@@ -237,10 +237,21 @@
         </div>
       </div>
 
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;">
+        <label style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;white-space:nowrap;">
+          <input type="checkbox" id="hall-select-all" onchange="toggleSelectAllHalls(this.checked)" style="width:17px;height:17px;"> 전체 선택
+        </label>
+        <span class="meta-info" id="hall-selected-count">선택 0건</span>
+        <input type="text" id="bulk-memo-input" placeholder="선택한 웨딩홀에 일괄 적용할 관리자 메모" style="flex:1;min-width:220px;padding:9px 11px;border:1px solid #d1d5db;border-radius:7px;">
+        <button class="btn-primary btn-sm" onclick="bulkUpdateHallMemo()">선택 메모 일괄수정</button>
+        <button class="btn-danger btn-sm" onclick="bulkDeleteHallMemo()">선택 메모 삭제</button>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th style="width:42px;">선택</th>
               <th style="width:52px;">번호</th>
               <th>지역 / 도시</th>
               <th>웨딩홀명 · 홀</th>
@@ -461,7 +472,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -499,7 +510,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -537,7 +548,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -575,7 +586,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -613,7 +624,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -651,7 +662,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -689,7 +700,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -727,7 +738,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -765,7 +776,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -803,7 +814,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -841,7 +852,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -879,7 +890,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -917,7 +928,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -955,7 +966,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -993,7 +1004,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1031,7 +1042,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1069,7 +1080,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1107,7 +1118,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1145,7 +1156,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1183,7 +1194,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1221,7 +1232,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1259,7 +1270,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1297,7 +1308,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1335,7 +1346,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1373,7 +1384,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1411,7 +1422,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1449,7 +1460,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1487,7 +1498,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1525,7 +1536,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1563,7 +1574,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1601,7 +1612,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1639,7 +1650,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1677,7 +1688,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1715,7 +1726,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1753,7 +1764,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1791,7 +1802,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/seoul/"
+      "adminMemo": ""
     }
   },
   {
@@ -1829,7 +1840,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeonggi/"
+      "adminMemo": ""
     }
   },
   {
@@ -1867,7 +1878,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeonggi/"
+      "adminMemo": ""
     }
   },
   {
@@ -1905,7 +1916,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeonggi/"
+      "adminMemo": ""
     }
   },
   {
@@ -1943,7 +1954,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeonggi/"
+      "adminMemo": ""
     }
   },
   {
@@ -1981,7 +1992,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeonggi/"
+      "adminMemo": ""
     }
   },
   {
@@ -2019,7 +2030,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/busan/"
+      "adminMemo": ""
     }
   },
   {
@@ -2057,7 +2068,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/busan/"
+      "adminMemo": ""
     }
   },
   {
@@ -2095,7 +2106,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/busan/"
+      "adminMemo": ""
     }
   },
   {
@@ -2133,7 +2144,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/busan/"
+      "adminMemo": ""
     }
   },
   {
@@ -2171,7 +2182,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/busan/"
+      "adminMemo": ""
     }
   },
   {
@@ -2209,7 +2220,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/busan/"
+      "adminMemo": ""
     }
   },
   {
@@ -2247,7 +2258,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daegu/"
+      "adminMemo": ""
     }
   },
   {
@@ -2285,7 +2296,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daegu/"
+      "adminMemo": ""
     }
   },
   {
@@ -2323,7 +2334,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daegu/"
+      "adminMemo": ""
     }
   },
   {
@@ -2361,7 +2372,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daegu/"
+      "adminMemo": ""
     }
   },
   {
@@ -2399,7 +2410,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daegu/"
+      "adminMemo": ""
     }
   },
   {
@@ -2437,7 +2448,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daejeon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2475,7 +2486,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daejeon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2513,7 +2524,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daejeon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2551,7 +2562,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daejeon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2589,7 +2600,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/daejeon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2627,7 +2638,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2665,7 +2676,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2703,7 +2714,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2741,7 +2752,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2779,7 +2790,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2817,7 +2828,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2855,7 +2866,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2893,7 +2904,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2931,7 +2942,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gangwon/"
+      "adminMemo": ""
     }
   },
   {
@@ -2969,7 +2980,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3007,7 +3018,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3045,7 +3056,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3083,7 +3094,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3121,7 +3132,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3159,7 +3170,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3197,7 +3208,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3235,7 +3246,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3273,7 +3284,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3311,7 +3322,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/chungnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3349,7 +3360,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3387,7 +3398,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3425,7 +3436,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3463,7 +3474,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3501,7 +3512,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3539,7 +3550,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3577,7 +3588,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3615,7 +3626,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3653,7 +3664,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3691,7 +3702,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3729,7 +3740,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3767,7 +3778,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3805,7 +3816,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3843,7 +3854,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3881,7 +3892,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeonnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -3919,7 +3930,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3957,7 +3968,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -3995,7 +4006,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -4033,7 +4044,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -4071,7 +4082,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongbuk/"
+      "adminMemo": ""
     }
   },
   {
@@ -4109,7 +4120,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -4147,7 +4158,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -4185,7 +4196,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -4223,7 +4234,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -4261,7 +4272,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/gyeongnam/"
+      "adminMemo": ""
     }
   },
   {
@@ -4299,7 +4310,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeju/"
+      "adminMemo": ""
     }
   },
   {
@@ -4337,7 +4348,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeju/"
+      "adminMemo": ""
     }
   },
   {
@@ -4375,7 +4386,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeju/"
+      "adminMemo": ""
     }
   },
   {
@@ -4413,7 +4424,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeju/"
+      "adminMemo": ""
     }
   },
   {
@@ -4451,7 +4462,7 @@
       "promoDiscountMeal": 0,
       "promoBenefitText": "",
       "promoValidUntil": "",
-      "adminMemo": "1차 데이터 / https://wedfairday.com/wedding-hall/jeju/"
+      "adminMemo": ""
     }
   },
   {
@@ -6260,6 +6271,7 @@ function getVenueSigungu(v) {
     let adSlots = [];
     let currentPage = 1;
     let pageSize = 10;
+    const selectedHallIds = new Set();
 
     const defaultAdSlots = Array.from({ length: 9 }, (_, i) => ({
       id: i + 1,
@@ -6310,6 +6322,16 @@ function getVenueSigungu(v) {
       } catch (e) {
         halls = JSON.parse(JSON.stringify(INITIAL_VENUES));
       }
+      // 기존 저장 데이터에 남아 있는 웨딩페어데이 1차 수집 메모도 자동 정리
+      let cleanedLegacyMemos = false;
+      halls.forEach(h => {
+        const ap = h.adminPrivate || (h.adminPrivate = {});
+        if (/1차 데이터\s*\/\s*https?:\/\/wedfairday\.com\/wedding-hall\//i.test(String(ap.adminMemo || ''))) {
+          ap.adminMemo = '';
+          cleanedLegacyMemos = true;
+        }
+      });
+      if (cleanedLegacyMemos) localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(halls));
       try {
         const savedAds = localStorage.getItem(STORAGE_KEY_ADS);
         adSlots = savedAds ? JSON.parse(savedAds) : JSON.parse(JSON.stringify(defaultAdSlots));
@@ -6402,7 +6424,7 @@ function getVenueSigungu(v) {
 
       const tbody = document.getElementById('hall-tbody');
       if (pageItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#6b7280; padding:24px;">조건에 맞는 웨딩홀이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280; padding:24px;">조건에 맞는 웨딩홀이 없습니다.</td></tr>';
       } else {
         tbody.innerHTML = pageItems.map((h, i) => {
           const ap = h.adminPrivate || {};
@@ -6411,6 +6433,7 @@ function getVenueSigungu(v) {
           const mealW = Number(ap.mealPriceAdult ?? 0);
           return `
             <tr>
+              <td style="text-align:center;"><input type="checkbox" class="hall-row-select" data-hall-id="${String(h.id).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" ${selectedHallIds.has(String(h.id)) ? 'checked' : ''} onchange="toggleHallSelection(this.dataset.hallId, this.checked)" style="width:16px;height:16px;"></td>
               <td>${start + i + 1}</td>
               <td><span class="badge">${getVenueSido(h)}</span><br><span class="muted">${getVenueSigungu(h)}</span></td>
               <td><strong>${h.name || '-'}</strong><br><span class="muted">${h.hallName || '-'} · ${h.tierGrade || '표준'}</span></td>
@@ -6428,6 +6451,69 @@ function getVenueSigungu(v) {
       }
 
       renderPagination(totalPages);
+      updateHallSelectionUI();
+    }
+
+    function toggleHallSelection(id, checked) {
+      const key = String(id);
+      if (checked) selectedHallIds.add(key);
+      else selectedHallIds.delete(key);
+      updateHallSelectionUI();
+    }
+
+    function toggleSelectAllHalls(checked) {
+      // 전체 선택은 현재 검색/지역 필터에 해당하는 전체 결과(페이지 구분 없이)에 적용
+      getFilteredHalls().forEach(h => {
+        const key = String(h.id);
+        if (checked) selectedHallIds.add(key);
+        else selectedHallIds.delete(key);
+      });
+      renderHalls();
+    }
+
+    function updateHallSelectionUI() {
+      const countEl = document.getElementById('hall-selected-count');
+      if (countEl) countEl.textContent = `선택 ${selectedHallIds.size}건`;
+      const filteredIds = getFilteredHalls().map(h => String(h.id));
+      const allSelected = filteredIds.length > 0 && filteredIds.every(id => selectedHallIds.has(id));
+      const selectAll = document.getElementById('hall-select-all');
+      if (selectAll) selectAll.checked = allSelected;
+      document.querySelectorAll('.hall-row-select').forEach(cb => {
+        cb.checked = selectedHallIds.has(String(cb.dataset.hallId));
+      });
+    }
+
+    function bulkUpdateHallMemo() {
+      if (!selectedHallIds.size) { alert('메모를 수정할 웨딩홀을 먼저 선택하세요.'); return; }
+      const memo = document.getElementById('bulk-memo-input').value.trim();
+      if (!memo) { alert('일괄 적용할 메모를 입력하세요. 메모를 비우려면 [선택 메모 삭제]를 이용하세요.'); return; }
+      const count = selectedHallIds.size;
+      if (!confirm(`선택한 ${count}개 웨딩홀의 관리자 메모를 입력한 내용으로 일괄 변경할까요?`)) return;
+      halls.forEach(h => {
+        if (selectedHallIds.has(String(h.id))) {
+          if (!h.adminPrivate) h.adminPrivate = {};
+          h.adminPrivate.adminMemo = memo;
+        }
+      });
+      saveHalls();
+      document.getElementById('bulk-memo-input').value = '';
+      showToast(`${count}개 웨딩홀의 메모를 일괄 수정했습니다.`);
+      renderHalls();
+    }
+
+    function bulkDeleteHallMemo() {
+      if (!selectedHallIds.size) { alert('메모를 삭제할 웨딩홀을 먼저 선택하세요.'); return; }
+      const count = selectedHallIds.size;
+      if (!confirm(`선택한 ${count}개 웨딩홀의 관리자 메모만 삭제할까요? 웨딩홀 데이터 자체는 삭제되지 않습니다.`)) return;
+      halls.forEach(h => {
+        if (selectedHallIds.has(String(h.id))) {
+          if (!h.adminPrivate) h.adminPrivate = {};
+          h.adminPrivate.adminMemo = '';
+        }
+      });
+      saveHalls();
+      showToast(`${count}개 웨딩홀의 메모를 삭제했습니다.`);
+      renderHalls();
     }
 
     function renderPagination(totalPages) {
