@@ -264,7 +264,9 @@ const PRE_NEEDS = {
   ],
   dayType: [
     { id: "sat", label: "토요일" },
-    { id: "sun", label: "일요일" }
+    { id: "sun", label: "일요일" },
+    { id: "weekday", label: "평일" },
+    { id: "any", label: "상관없음" }
   ]
 };
 
@@ -6131,26 +6133,7 @@ const STORAGE_KEY_HALLS = "wedigy_halls_v1";
 const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
 function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      parsed.step = parsed.step || 0;
-      parsed.activeCatTab = parsed.activeCatTab || "all";
-      if (!parsed.sidoFilter) parsed.sidoFilter = "전체";
-      if (!parsed.sigunguFilter) parsed.sigunguFilter = "전체";
-      if (!parsed.preNeeds) {
-        parsed.preNeeds = { budgetStyle: "none", hallMoodPref: "none", diningPref: "none", guestScalePref: "none", dayType: "sat" };
-      }
-      if (!parsed.weights) {
-        parsed.weights = { rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 };
-      }
-      if (!parsed.answers) parsed.answers = {};
-      if (!parsed.compareIds) parsed.compareIds = [];
-      parsed.venues = INITIAL_VENUES;
-      return parsed;
-    }
-  } catch (e) {}
+  // 새 탭/새 창으로 링크를 열거나 새로고침할 때는 항상 1단계(0) 및 미선택 상태로 시작
   return {
     step: 0,
     sidoFilter: "전체",
@@ -6225,7 +6208,19 @@ function goHome() {
 }
 window.goHome = goHome;
 
+function getAnsweredCount() {
+  return QUESTIONS.filter(q => state.answers[q.id] !== undefined).length;
+}
+
 function goStep(step) {
+  if (step === 3 && getAnsweredCount() < QUESTIONS.length) {
+    alert(`모든 질문에 답변해야 종합평가 결과를 볼 수 있습니다. (현재 ${getAnsweredCount()} / ${QUESTIONS.length} 응답)`);
+    state.step = 2;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   state.step = step;
   saveState();
   render();
@@ -6299,7 +6294,7 @@ function getPreBudgetSummaryText() {
   if (dp && dp.id !== "none") parts.push(dp.label);
   if (gs && gs.id !== "none") parts.push(gs.label);
   const dt = PRE_NEEDS.dayType.find(x => x.id === (n.dayType || "sat"));
-  if (dt) parts.push(`${dt.label} 예식`);
+  if (dt) parts.push(dt.id === "any" ? "요일 상관없음" : `${dt.label} 예식`);
   return parts.join(" · ");
 }
 
@@ -6309,26 +6304,72 @@ function evaluateVenueByAI(v) {
   const isHigh = tier.includes("하이엔드") || tier.includes("프리미엄");
   const isValue = tier.includes("실속") || tier.includes("가성비");
 
+  // 1) rental (Q1~Q4)
   let rentalFit = 84;
   if (n.budgetStyle === "value") rentalFit = isValue ? 96 : (isHigh ? 70 : 85);
   else if (n.budgetStyle === "premium") rentalFit = isHigh ? 96 : (isValue ? 72 : 85);
   else if (n.budgetStyle === "balanced") rentalFit = (!isHigh && !isValue) ? 95 : 84;
   const q1 = state.answers[1] ?? 2;
-  rentalFit = Math.max(50, Math.min(100, Math.round(rentalFit - Math.abs(q1 - 2) * 3)));
+  const q2 = state.answers[2] ?? 2;
+  const q3 = state.answers[3] ?? 2;
+  const q4 = state.answers[4] ?? 2;
+  rentalFit -= Math.abs(q1 - (isHigh ? 4 : isValue ? 0 : 2)) * 3;
+  rentalFit += (q2 >= 3 && isHigh) ? 3 : ((q2 <= 1 && isValue) ? 3 : 0);
+  rentalFit += (q3 >= 3) ? (isValue ? 2 : 1) : 0;
+  rentalFit += (q4 >= 3 && !isHigh) ? 2 : 0;
 
-  let mealFit = 84;
+  // 희망 요일(토요일/일요일/평일/상관없음) 반영
+  const dayPref = n.dayType || "sat";
+  const hallText = String(v.hallName || "");
+  const isSunHall = hallText.includes("(일)");
+  const isSatHall = hallText.includes("(토)");
+  if (dayPref === "weekday") {
+    // 평일은 실속·가성비 및 조건 유연한 홀 우대
+    rentalFit += isValue ? 4 : (!isHigh ? 2 : -2);
+  } else if (dayPref === "sun") {
+    // 일요일은 일요일 전용 데이터 또는 합리적 대관 조건 우대
+    if (isSunHall) rentalFit += 5;
+    else if (isSatHall) rentalFit -= 3;
+    else rentalFit += isValue ? 2 : 0;
+  } else if (dayPref === "sat") {
+    // 토요일은 토요일 전용 데이터 또는 프리미엄·대규모 수용 홀 소폭 우대
+    if (isSatHall) rentalFit += 5;
+    else if (isSunHall) rentalFit -= 3;
+    else rentalFit += isHigh ? 2 : 0;
+  }
+  // "any"(상관없음)는 요일 보정 없음
+
+  rentalFit = Math.max(50, Math.min(100, Math.round(rentalFit)));
+
+  // 2) meal (Q5~Q8)
   const q5 = state.answers[5] ?? 2;
-  mealFit = Math.max(55, Math.min(100, Math.round(92 - Math.abs(q5 - (isHigh ? 3 : 2)) * 6)));
+  const q6 = state.answers[6] ?? 2;
+  const q7 = state.answers[7] ?? 2;
+  const q8 = state.answers[8] ?? 2;
+  let mealFit = 92 - Math.abs(q5 - (isHigh ? 4 : isValue ? 1 : 2)) * 5;
+  mealFit += (q6 >= 3 && isValue) ? 4 : ((q6 >= 3 && isHigh) ? -3 : 0);
+  mealFit += (q7 >= 3) ? ((Number(v.foodScore || 3) >= 4) ? 4 : -2) : 0;
+  mealFit += (q8 >= 3 && isValue) ? 2 : 0;
+  mealFit = Math.max(55, Math.min(100, Math.round(mealFit)));
 
+  // 3) food (Q9~Q12)
   const baseFood = (Number(v.foodScore || 3) / 5) * 92;
-  const foodFormPref = state.answers[9] ?? 2;
-  const foodFormBonus = (v.foodType === "뷔페" && foodFormPref >= 2) || (v.foodType === "코스" && foodFormPref <= 1) ? 6 : 0;
+  const q9 = state.answers[9] ?? 2;
+  const q10 = state.answers[10] ?? 2;
+  const q11 = state.answers[11] ?? 2;
+  const q12 = state.answers[12] ?? 2;
+  const foodFormBonus = (v.foodType === "뷔페" && q9 >= 2) || (v.foodType === "코스" && q9 <= 0) || (v.foodType === "세미뷔페" && q9 === 1) ? 6 : 0;
   let diningBonus = 0;
   if (n.diningPref === "buffet" && v.foodType === "뷔페") diningBonus = 4;
   if (n.diningPref === "course" && v.foodType === "코스") diningBonus = 4;
   if (n.diningPref === "semi" && v.foodType === "세미뷔페") diningBonus = 4;
-  const foodFit = Math.min(100, Math.round(baseFood + foodFormBonus + diningBonus));
+  let foodDetailBonus = 0;
+  if (q10 === 0 && v.foodType === "뷔페") foodDetailBonus += 2;
+  if (q11 >= 3 && v.foodType !== "코스") foodDetailBonus += 2;
+  if (q12 >= 3 && Number(v.parkingSpaces || 400) >= 500) foodDetailBonus += 2;
+  const foodFit = Math.max(55, Math.min(100, Math.round(baseFood + foodFormBonus + diningBonus + foodDetailBonus)));
 
+  // 4) interior (Q13~Q16)
   const styleOpts = QUESTIONS.find(q => q.id === 13).opts;
   const desiredStyle = styleOpts[state.answers[13] ?? 4];
   let interiorFit = desiredStyle === "상관없음" ? 88 : (v.interiorStyle === desiredStyle ? 95 : 78);
@@ -6336,17 +6377,38 @@ function evaluateVenueByAI(v) {
   if (n.hallMoodPref === "bright" && String(v.interiorStyle || "").includes("밝은")) interiorFit += 4;
   if (n.hallMoodPref === "garden" && String(v.interiorStyle || "").includes("야외")) interiorFit += 4;
   if (n.hallMoodPref === "modern" && String(v.interiorStyle || "").includes("모던")) interiorFit += 4;
-  if ((state.answers[14] ?? 2) >= 3 && Number(v.ceilingLevel || 3) >= 4) interiorFit += 3;
-  if ((state.answers[15] ?? 2) >= 3 && v.freshFlower) interiorFit += 3;
-  interiorFit = Math.min(100, interiorFit);
+  const q14 = state.answers[14] ?? 2;
+  const q15 = state.answers[15] ?? 2;
+  const q16 = state.answers[16] ?? 2;
+  if (q14 >= 3 && Number(v.ceilingLevel || 3) >= 4) interiorFit += 3;
+  if (q15 >= 3 && v.freshFlower) interiorFit += 3;
+  if (q16 >= 3 && isHigh) interiorFit += 2;
+  interiorFit = Math.max(55, Math.min(100, Math.round(interiorFit)));
 
-  const carRatio = state.answers[17] ?? 2;
+  // 5) parking (Q17~Q20)
+  const q17 = state.answers[17] ?? 2;
+  const q18 = state.answers[18] ?? 2;
+  const q19 = state.answers[19] ?? 2;
+  const q20 = state.answers[20] ?? 2;
   const spaceScore = Math.min(100, 72 + Math.round(Math.min(1, Number(v.parkingSpaces || 400) / 1000) * 20) + (Number(v.freeParkingHours || 3) >= 3 ? 5 : 0));
-  const parkingFit = Math.max(55, Math.min(100, spaceScore - (carRatio >= 3 && Number(v.parkingSpaces || 400) < 400 ? 8 : 0)));
+  let parkingFit = spaceScore - (q17 >= 3 && Number(v.parkingSpaces || 400) < 400 ? 8 : 0);
+  if (q18 >= 3 && Number(v.parkingSpaces || 400) < 500) parkingFit -= 4;
+  if (q19 >= 3 && Number(v.freeParkingHours || 3) >= 3) parkingFit += 3;
+  if (q20 >= 3 && Number(v.parkingSpaces || 400) >= 600) parkingFit += 2;
+  parkingFit = Math.max(55, Math.min(100, Math.round(parkingFit)));
 
-  const remoteGuests = state.answers[21] ?? 2;
-  const baseTransit = 70 + Number(v.transitLevel || 3) * 6;
-  const transportFit = Math.max(55, Math.min(100, baseTransit - (remoteGuests >= 3 && Number(v.transitLevel || 3) < 3 ? 6 : 0)));
+  // 6) transport (Q21~Q24)
+  const q21 = state.answers[21] ?? 2;
+  const q22 = state.answers[22] ?? 2;
+  const q23 = state.answers[23] ?? 2;
+  const q24 = state.answers[24] ?? 2;
+  const transitLv = Number(v.transitLevel || 3);
+  const baseTransit = 70 + transitLv * 6;
+  let transportFit = baseTransit - (q21 >= 3 && transitLv < 3 ? 6 : 0);
+  if (q22 >= 3 && transitLv >= 4) transportFit += 3;
+  if (q23 >= 3 && transitLv >= 3) transportFit += 2;
+  if (q24 >= 3 && transitLv >= 4) transportFit += 2;
+  transportFit = Math.max(55, Math.min(100, Math.round(transportFit)));
 
   const fitScores = {
     rental: Math.round(rentalFit),
@@ -6550,6 +6612,11 @@ function fillSampleAnswers() {
 }
 
 function renderStepResults() {
+  if (getAnsweredCount() < QUESTIONS.length) {
+    state.step = 2;
+    saveState();
+    return renderStepSurvey();
+  }
   const ranked = getRankedVenues().slice(0, 5);
   const compared = state.venues.filter(v => state.compareIds.includes(v.id)).map(evaluateVenueByAI);
   return `
