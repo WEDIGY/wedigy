@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>웨디지(WEDIGY) 관리자 페이지 — 웨딩홀 DB & 광고 슬롯 관리</title>
-  <!-- SheetJS (xlsx) CDN for Excel import/export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -31,7 +30,7 @@
     }
     .hidden { display: none !important; }
 
-    /* PIN Lock Screen */
+    /* Auth / Lock Screen */
     #pin-overlay {
       position: fixed; inset: 0;
       background: rgba(17, 24, 39, 0.92);
@@ -42,18 +41,23 @@
       background: var(--surface);
       padding: 28px 24px;
       border-radius: 14px;
-      width: 100%; max-width: 340px;
+      width: 100%; max-width: 360px;
       text-align: center;
       box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
     .pin-card h2 { margin: 0 0 6px; font-size: 20px; }
-    .pin-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
-    .pin-input {
-      width: 100%; padding: 12px; font-size: 20px; text-align: center;
-      letter-spacing: 6px; border: 1px solid var(--border); border-radius: 8px;
-      margin-bottom: 12px;
+    .pin-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .auth-field { text-align: left; margin-bottom: 10px; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    .auth-input {
+      width: 100%; padding: 10px 12px; font-size: 14px;
+      border: 1px solid var(--border); border-radius: 8px;
     }
-    .pin-error { color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+    .pin-error { color: var(--danger); font-size: 13px; min-height: 18px; margin: 8px 0; }
+    .auth-divider {
+      margin: 14px 0 10px; font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border); padding-top: 12px;
+    }
 
     /* Layout */
     header {
@@ -87,7 +91,7 @@
       margin-bottom: 14px;
     }
     .search-group { display: flex; gap: 8px; flex: 1; min-width: 240px; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], input[type="url"], select, textarea {
+    input[type="text"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], select, textarea {
       padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
       font-size: 14px; color: var(--text); background: #fff;
     }
@@ -180,14 +184,29 @@
 </head>
 <body>
 
-  <!-- PIN Lock -->
+  <!-- Auth / PIN Lock Screen -->
   <div id="pin-overlay">
     <div class="pin-card">
       <h2>웨디지 관리자 로그인</h2>
-      <p>PIN 번호를 입력하세요 (기본: 0224)</p>
-      <input type="password" id="pin-input" class="pin-input" maxlength="8" placeholder="••••" />
+      <p>직원 계정(이메일·비밀번호)으로 로그인하면 기기 간 DB가 공유됩니다.</p>
+      <form id="firebase-login-form" onsubmit="return loginWithFirebase(event)">
+        <div class="auth-field">
+          <label for="staff-email">직원 이메일</label>
+          <input type="email" id="staff-email" class="auth-input" placeholder="staff@wedigy.kr" autocomplete="email" />
+        </div>
+        <div class="auth-field">
+          <label for="staff-password">비밀번호</label>
+          <input type="password" id="staff-password" class="auth-input" placeholder="비밀번호 입력" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%">직원 계정 로그인</button>
+      </form>
+
+      <div class="auth-divider">또는 로컬 PIN 접속 (기본: 0224)</div>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="pin-input" class="auth-input" style="text-align:center; letter-spacing:4px;" maxlength="8" placeholder="PIN (0224)" />
+        <button type="button" class="btn-secondary btn-sm" onclick="verifyPin()">PIN 접속</button>
+      </div>
       <div id="pin-error" class="pin-error"></div>
-      <button class="btn-primary" style="width:100%" onclick="verifyPin()">접속하기</button>
     </div>
   </div>
 
@@ -195,16 +214,16 @@
   <header>
     <div>
       <h1>웨디지(WEDIGY) 관리자 페이지</h1>
-      <div class="sub">웨딩홀 목록(페이지네이션 · Find 검색 · 수정) & 광고 슬롯(9개) 독립 관리 · 파일 불러오기 지원</div>
+      <div class="sub" id="sync-status-sub">Firebase(wedigy-2fc98) 동기화 준비 중 · 엑셀 누적 추가 지원</div>
     </div>
     <div class="header-actions">
-      <button class="btn-success btn-sm" onclick="document.getElementById('import-excel').click()">엑셀(.xlsx/.csv) 불러오기</button>
+      <button class="btn-success btn-sm" onclick="document.getElementById('import-excel').click()">엑셀 누적 추가(.xlsx/.csv)</button>
       <input type="file" id="import-excel" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcelFile(event)" />
       <button class="btn-secondary btn-sm" onclick="exportExcelFile()">엑셀 내보내기</button>
       <button class="btn-secondary btn-sm" onclick="exportAllJSON()">JSON 백업</button>
       <button class="btn-secondary btn-sm" onclick="document.getElementById('import-file').click()">JSON 불러오기</button>
       <input type="file" id="import-file" accept=".json" class="hidden" onchange="importAllJSON(event)" />
-      <button class="btn-danger btn-sm" onclick="lockAdmin()">잠금</button>
+      <button class="btn-danger btn-sm" onclick="lockAdmin()">잠금/로그아웃</button>
     </div>
   </header>
 
@@ -218,8 +237,8 @@
     <!-- Section 1: Halls -->
     <section id="section-halls" class="card">
       <div class="info-banner">
-        <strong>데이터 불러오기 안내:</strong>
-        상단의 <strong>엑셀(.xlsx/.csv) 불러오기</strong> 또는 <strong>JSON 불러오기</strong> 버튼으로 기존 웨딩홀 목록과 광고 슬롯 데이터를 한 번에 불러와 바로 1/2/3 페이지로 넘겨보고 Find 검색·수정할 수 있습니다. (엑셀 첫 행 헤더 예시: <code>지역</code>, <code>웨딩홀명</code>, <code>식대</code>, <code>대관료</code>, <code>최소보증</code>, <code>비고</code>)
+        <strong>누적 추가(Append) & 기기 공유 안내:</strong>
+        <strong>엑셀 누적 추가</strong>를 누르면 기존 웨딩홀을 지우지 않고 뒤에 추가하며, 동일 <code>지역 + 웨딩홀명</code>은 중복 추가 대신 최신 금액/비고로 업데이트합니다. 저장된 데이터는 Firestore(<code>wedigy_halls</code>)와 로컬 저장소에 함께 반영됩니다.
       </div>
 
       <div class="toolbar">
@@ -315,6 +334,64 @@
 
   <div id="toast" class="toast"></div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      setDoc,
+      deleteDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3yrXEKm_FAyGIhfPYTYEMPkJ16pRKm7M",
+      authDomain: "wedigy-2fc98.firebaseapp.com",
+      projectId: "wedigy-2fc98",
+      storageBucket: "wedigy-2fc98.firebasestorage.app",
+      messagingSenderId: "1003133517014",
+      appId: "1:1003133517014:web:532a71984f16e713fcdd77",
+      measurementId: "G-7V27736CRJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.__wedigyFirebase = {
+      auth,
+      db,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      collection,
+      getDocs,
+      doc,
+      setDoc,
+      deleteDoc,
+      writeBatch
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const sub = document.getElementById("sync-status-sub");
+      if (user) {
+        if (sub) sub.textContent = `Firebase 연결됨 (${user.email}) · 기기 간 DB 공유 활성`;
+        document.getElementById("pin-overlay").classList.add("hidden");
+        await window.syncFromCloudAndInit();
+      } else {
+        if (sub) sub.textContent = "Firebase 로그아웃 상태 · 로컬 저장소 모드";
+      }
+    });
+  </script>
+
   <script>
     const ADMIN_PIN = '0224';
     const STORAGE_KEY_HALLS = 'wedigy_halls_v1';
@@ -324,19 +401,18 @@
     let adSlots = [];
     let currentPage = 1;
     let pageSize = 10;
+    let isInitialized = false;
 
-    // Default sample halls (if localStorage is empty)
     const defaultHalls = [
       { id: 1, region: '전주', name: '더메이 웨딩홀', meal: 55000, rental: 3000000, minGuests: 200, note: '샘플 데이터' },
       { id: 2, region: '전주', name: '아름다운 웨딩홀', meal: 52000, rental: 2500000, minGuests: 200, note: '샘플 데이터' }
     ];
 
-    // Default 9 Ad Slots
     const defaultAdSlots = Array.from({ length: 9 }, (_, i) => ({
       id: i + 1,
       label: `슬롯 ${i + 1}`,
       enabled: false,
-      type: 'adsense', // 'adsense' | 'banner'
+      type: 'adsense',
       codeOrImg: '',
       linkUrl: '',
       memo: ''
@@ -349,27 +425,56 @@
       setTimeout(() => el.classList.remove('show'), 2500);
     }
 
+    async function loginWithFirebase(e) {
+      if (e) e.preventDefault();
+      const email = (document.getElementById('staff-email').value || '').trim();
+      const password = (document.getElementById('staff-password').value || '').trim();
+      const errEl = document.getElementById('pin-error');
+      errEl.textContent = '';
+
+      const fb = window.__wedigyFirebase;
+      if (!fb) {
+        errEl.textContent = 'Firebase 모듈 로딩 중입니다. 잠시 후 다시 시도하세요.';
+        return false;
+      }
+
+      try {
+        await fb.signInWithEmailAndPassword(fb.auth, email, password);
+        document.getElementById('pin-overlay').classList.add('hidden');
+        await syncFromCloudAndInit();
+        showToast('직원 계정으로 로그인되었습니다.');
+      } catch (err) {
+        errEl.textContent = '로그인 실패: 이메일 또는 비밀번호를 확인하세요.';
+      }
+      return false;
+    }
+
     function verifyPin() {
       const val = document.getElementById('pin-input').value.trim();
       if (val === ADMIN_PIN) {
         document.getElementById('pin-overlay').classList.add('hidden');
         document.getElementById('pin-error').textContent = '';
-        initApp();
+        syncFromCloudAndInit();
       } else {
         document.getElementById('pin-error').textContent = 'PIN 번호가 올바르지 않습니다.';
       }
     }
 
-    function lockAdmin() {
+    async function lockAdmin() {
       document.getElementById('pin-input').value = '';
+      document.getElementById('staff-password').value = '';
       document.getElementById('pin-overlay').classList.remove('hidden');
+      const fb = window.__wedigyFirebase;
+      if (fb && fb.auth && fb.auth.currentUser) {
+        try { await fb.signOut(fb.auth); } catch (e) {}
+      }
     }
 
     document.getElementById('pin-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') verifyPin();
     });
 
-    function loadData() {
+    function loadLocalData() {
       try {
         const savedHalls = localStorage.getItem(STORAGE_KEY_HALLS);
         halls = savedHalls ? JSON.parse(savedHalls) : [...defaultHalls];
@@ -384,11 +489,70 @@
       }
     }
 
-    function saveHalls() {
+    function saveLocalHalls() {
       localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(halls));
     }
 
-    function saveAdSlots() {
+    async function syncHallsToFirestore(items) {
+      const fb = window.__wedigyFirebase;
+      if (!fb || !fb.auth || !fb.auth.currentUser) return;
+      try {
+        const batch = fb.writeBatch(fb.db);
+        items.forEach((h, idx) => {
+          const docId = String(h.id || `hall-${idx + 1}`);
+          const ref = fb.doc(fb.db, 'wedigy_halls', docId);
+          batch.set(ref, { ...h, id: h.id || docId, updatedAt: new Date().toISOString() }, { merge: true });
+        });
+        await batch.commit();
+      } catch (e) {
+        console.warn('Firestore 웨딩홀 저장 오류:', e);
+      }
+    }
+
+    async function deleteHallFromFirestore(id) {
+      const fb = window.__wedigyFirebase;
+      if (!fb || !fb.auth || !fb.auth.currentUser) return;
+      try {
+        await fb.deleteDoc(fb.doc(fb.db, 'wedigy_halls', String(id)));
+      } catch (e) {
+        console.warn('Firestore 웨딩홀 삭제 오류:', e);
+      }
+    }
+
+    async function syncFromCloudAndInit() {
+      loadLocalData();
+      const fb = window.__wedigyFirebase;
+      if (fb && fb.auth && fb.auth.currentUser) {
+        try {
+          const hallSnap = await fb.getDocs(fb.collection(fb.db, 'wedigy_halls'));
+          if (!hallSnap.empty) {
+            const cloudHalls = [];
+            hallSnap.forEach(d => cloudHalls.push({ id: d.id, ...d.data() }));
+            halls = cloudHalls;
+            saveLocalHalls();
+          }
+          const adsSnap = await fb.getDocs(fb.collection(fb.db, 'wedigy_ads'));
+          if (!adsSnap.empty) {
+            const cloudAds = [];
+            adsSnap.forEach(d => cloudAds.push({ id: Number(d.id) || d.id, ...d.data() }));
+            cloudAds.sort((a, b) => Number(a.id) - Number(b.id));
+            if (cloudAds.length === 9) {
+              adSlots = cloudAds;
+              localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
+            }
+          }
+        } catch (e) {
+          console.warn('Firestore 초기 동기화 실패:', e);
+        }
+      }
+      populateRegionFilter();
+      renderHalls();
+      renderAdSlots();
+      isInitialized = true;
+    }
+    window.syncFromCloudAndInit = syncFromCloudAndInit;
+
+    async function saveAdSlots() {
       const updated = adSlots.map(slot => {
         const idx = slot.id;
         return {
@@ -403,15 +567,22 @@
       });
       adSlots = updated;
       localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
+
+      const fb = window.__wedigyFirebase;
+      if (fb && fb.auth && fb.auth.currentUser) {
+        try {
+          const batch = fb.writeBatch(fb.db);
+          adSlots.forEach(s => {
+            batch.set(fb.doc(fb.db, 'wedigy_ads', String(s.id)), s, { merge: true });
+          });
+          await batch.commit();
+        } catch (e) {
+          console.warn('Firestore 광고 저장 오류:', e);
+        }
+      }
+
       renderAdSlots();
       showToast('광고 슬롯 9개 설정이 저장되었습니다.');
-    }
-
-    function initApp() {
-      loadData();
-      populateRegionFilter();
-      renderHalls();
-      renderAdSlots();
     }
 
     function switchTab(tab) {
@@ -476,8 +647,8 @@
             <td>${Number(h.minGuests || 0).toLocaleString()}명</td>
             <td>${h.note || '-'}</td>
             <td>
-              <button class="btn-secondary btn-sm" onclick="openHallModal(${h.id})">수정</button>
-              <button class="btn-danger btn-sm" onclick="deleteHall(${h.id})">삭제</button>
+              <button class="btn-secondary btn-sm" onclick="openHallModal('${h.id}')">수정</button>
+              <button class="btn-danger btn-sm" onclick="deleteHall('${h.id}')">삭제</button>
             </td>
           </tr>
         `).join('');
@@ -514,7 +685,7 @@
         document.getElementById('edit-min-guests').value = '';
         document.getElementById('edit-note').value = '';
       } else {
-        const h = halls.find(x => x.id === id);
+        const h = halls.find(x => String(x.id) === String(id));
         if (!h) return;
         document.getElementById('modal-title').textContent = '웨딩홀 정보 수정';
         document.getElementById('edit-hall-id').value = h.id;
@@ -532,7 +703,7 @@
       document.getElementById('hall-modal').classList.add('hidden');
     }
 
-    function saveHallModal() {
+    async function saveHallModal() {
       const idVal = document.getElementById('edit-hall-id').value;
       const data = {
         region: document.getElementById('edit-region').value.trim(),
@@ -546,25 +717,37 @@
         alert('웨딩홀명을 입력하세요.');
         return;
       }
+
       if (idVal) {
-        const id = Number(idVal);
-        halls = halls.map(h => h.id === id ? { ...h, ...data } : h);
+        let updatedItem = null;
+        halls = halls.map(h => {
+          if (String(h.id) === String(idVal)) {
+            updatedItem = { ...h, ...data };
+            return updatedItem;
+          }
+          return h;
+        });
+        saveLocalHalls();
+        if (updatedItem) await syncHallsToFirestore([updatedItem]);
         showToast('웨딩홀 정보가 수정되었습니다.');
       } else {
-        const nextId = halls.length ? Math.max(...halls.map(h => h.id)) + 1 : 1;
-        halls.push({ id: nextId, ...data });
+        const nextId = `hall-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        const newItem = { id: nextId, ...data };
+        halls.push(newItem);
+        saveLocalHalls();
+        await syncHallsToFirestore([newItem]);
         showToast('웨딩홀이 추가되었습니다.');
       }
-      saveHalls();
       populateRegionFilter();
       renderHalls();
       closeHallModal();
     }
 
-    function deleteHall(id) {
+    async function deleteHall(id) {
       if (!confirm('이 웨딩홀을 삭제할까요?')) return;
-      halls = halls.filter(h => h.id !== id);
-      saveHalls();
+      halls = halls.filter(h => String(h.id) !== String(id));
+      saveLocalHalls();
+      await deleteHallFromFirestore(id);
       populateRegionFilter();
       renderHalls();
       showToast('삭제되었습니다.');
@@ -615,6 +798,10 @@
       return Number(cleaned) || 0;
     }
 
+    function normalizeKey(region, name) {
+      return `${String(region || '').trim().toLowerCase()}__${String(name || '').trim().toLowerCase()}`;
+    }
+
     function importExcelFile(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -623,7 +810,7 @@
         return;
       }
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
@@ -633,26 +820,57 @@
             alert('시트에 데이터가 없습니다.');
             return;
           }
-          const imported = rows.map((row, idx) => ({
-            id: idx + 1,
-            region: String(row['지역'] || row['region'] || row['도시'] || '').trim(),
+          const incoming = rows.map((row) => ({
+            region: String(row['지역'] || row['시도'] || row['region'] || row['도시'] || '').trim(),
             name: String(row['웨딩홀명'] || row['홀명'] || row['이름'] || row['name'] || '').trim(),
-            meal: toNumber(row['식대'] || row['식대(1인)'] || row['meal'] || 0),
-            rental: toNumber(row['대관료'] || row['rental'] || 0),
+            meal: toNumber(row['식대'] || row['식대(1인)'] || row['대인식대(원)'] || row['meal'] || 0),
+            rental: toNumber(row['대관료'] || row['기본대관료(만원)'] || row['rental'] || 0),
             minGuests: toNumber(row['최소보증'] || row['최소보증인원'] || row['보증인원'] || row['minGuests'] || 0),
             note: String(row['비고'] || row['메모'] || row['note'] || '').trim()
           })).filter(h => h.name);
 
-          if (!imported.length) {
+          if (!incoming.length) {
             alert('유효한 웨딩홀명 컬럼을 찾지 못했습니다. (헤더: 지역, 웨딩홀명, 식대, 대관료, 최소보증, 비고)');
             return;
           }
-          halls = imported;
+
+          // 누적 추가(Append) + 동일 지역/웨딩홀명 중복 시 최신 정보로 갱신
+          let addedCount = 0;
+          let updatedCount = 0;
+          const touched = [];
+          const indexMap = new Map();
+          halls.forEach((h, idx) => indexMap.set(normalizeKey(h.region, h.name), idx));
+
+          incoming.forEach((item) => {
+            const key = normalizeKey(item.region, item.name);
+            if (indexMap.has(key)) {
+              const existingIdx = indexMap.get(key);
+              const merged = {
+                ...halls[existingIdx],
+                ...item,
+                id: halls[existingIdx].id
+              };
+              halls[existingIdx] = merged;
+              touched.push(merged);
+              updatedCount += 1;
+            } else {
+              const newItem = {
+                id: item.id || `hall-${Date.now()}-${addedCount}-${Math.floor(Math.random() * 1000)}`,
+                ...item
+              };
+              indexMap.set(key, halls.length);
+              halls.push(newItem);
+              touched.push(newItem);
+              addedCount += 1;
+            }
+          });
+
           currentPage = 1;
-          saveHalls();
+          saveLocalHalls();
+          await syncHallsToFirestore(touched);
           populateRegionFilter();
           renderHalls();
-          showToast(`엑셀에서 웨딩홀 ${halls.length}건을 불러왔습니다.`);
+          showToast(`누적 반영 완료: 신규 ${addedCount}건 추가, 중복 ${updatedCount}건 갱신 (총 ${halls.length}건)`);
         } catch (err) {
           alert('엑셀 파일을 읽는 중 오류가 발생했습니다.');
         }
@@ -696,13 +914,14 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data.halls)) {
             halls = data.halls;
             currentPage = 1;
-            saveHalls();
+            saveLocalHalls();
+            await syncHallsToFirestore(halls);
           }
           if (Array.isArray(data.adSlots)) {
             adSlots = data.adSlots;
