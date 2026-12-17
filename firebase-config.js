@@ -1,6 +1,6 @@
 (function () {
   const firebaseConfig = {
-    apiKey: "AIzaSyB3yrXEKm_FAyGIhfPTYEMPkJ16pRKm7M",
+    apiKey: "AIzaSyB3yrXEKm_FAyGIhfPYTYEMPkJ16pRKm7M",
     authDomain: "wedigy-2fc98.firebaseapp.com",
     databaseURL: "https://wedigy-2fc98-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "wedigy-2fc98",
