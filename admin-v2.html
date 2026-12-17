@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <title>WEDIGY | 관리자 페이지</title>
 <style>
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -14,7 +14,7 @@
     color: #1f1c1a;
     line-height: 1.5;
   }
-  /* 인증 확인 완료 전까지 관리자 화면 숨김 */
+  /* Firebase 인증 확인 완료 전까지 관리자 화면 숨김 */
   body.auth-locked #adminApp { display: none !important; }
 
   header {
@@ -74,7 +74,7 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a href="./index.html" class="btn sm">사용자 화면 보기</a>
-        <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">잠금 / 로그아웃</button>
+        <button type="button" class="btn sm danger" onclick="window.logoutAdmin()">로그아웃</button>
       </div>
     </div>
   </header>
@@ -84,7 +84,7 @@
       <h2>웨딩홀 추가 / DB 저장</h2>
       <form id="addVenueForm" onsubmit="return window.handleAddVenue(event)">
         <div class="grid-form">
-          <input id="vSido" type="text" placeholder="시/도 (예: 전라북도)" required />
+          <input id="vSido" type="text" placeholder="시/도 (예: 전북특별자치도)" required />
           <input id="vSigungu" type="text" placeholder="시/군/구 (예: 전주시)" required />
           <input id="vName" type="text" placeholder="웨딩홀명 (예: 더메이 웨딩홀)" required />
           <input id="vHallName" type="text" placeholder="홀명 (예: 그랜드홀)" required />
@@ -136,7 +136,7 @@
 
 <script>
 (function() {
-  const AUTH_SESSION_KEY = "wedigy_admin_auth";
+  const ADMIN_EMAIL = "a52431372@gmail.com";
   const STORAGE_KEY_HALLS = "wedigy_halls_v1";
   const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
@@ -161,35 +161,39 @@
     codeOrImg: "",
     linkUrl: ""
   }));
+  let isInitialized = false;
 
-  function blockAndRedirect() {
-    try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+  function isAllowedAdmin(user) {
+    return !!(user && String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  }
+
+  async function blockAndRedirect(user) {
+    if (user && window.wedigyAuth) {
+      try { await window.wedigyAuth.signOut(); } catch (e) {}
+    }
     window.location.replace("./index.html");
   }
 
   function verifyAccess() {
-    const rawSession = sessionStorage.getItem(AUTH_SESSION_KEY);
-    if (!rawSession) {
-      blockAndRedirect();
-      return;
-    }
-
     if (!window.wedigyAuth) {
-      blockAndRedirect();
+      blockAndRedirect(null);
       return;
     }
 
     window.wedigyAuth.onAuthStateChanged(async (user) => {
-      if (!user) {
-        blockAndRedirect();
+      if (!isAllowedAdmin(user)) {
+        await blockAndRedirect(user);
         return;
       }
 
       document.body.classList.remove("auth-locked");
       const userLbl = document.getElementById("adminUserLabel");
-      if (userLbl) userLbl.textContent = "로그인 계정: " + user.email;
+      if (userLbl) userLbl.textContent = "관리자 계정: " + user.email;
 
-      await loadAdminData();
+      if (!isInitialized) {
+        isInitialized = true;
+        await loadAdminData();
+      }
     });
   }
 
@@ -197,12 +201,18 @@
     const badge = document.getElementById("dbStatusBadge");
     try {
       const localHalls = localStorage.getItem(STORAGE_KEY_HALLS);
-      if (localHalls) venues = JSON.parse(localHalls);
+      if (localHalls) {
+        const parsed = JSON.parse(localHalls);
+        if (Array.isArray(parsed)) venues = parsed;
+      }
     } catch (e) {}
 
     try {
       const localAds = localStorage.getItem(STORAGE_KEY_ADS);
-      if (localAds) adSlots = JSON.parse(localAds);
+      if (localAds) {
+        const parsedAds = JSON.parse(localAds);
+        if (Array.isArray(parsedAds) && parsedAds.length) adSlots = parsedAds;
+      }
     } catch (e) {}
 
     if (window.wedigyDb) {
@@ -215,6 +225,12 @@
         if (Array.isArray(dbHalls) && dbHalls.length) {
           venues = dbHalls;
           localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+        } else if (dbHalls && typeof dbHalls === "object") {
+          const arr = Object.values(dbHalls);
+          if (arr.length) {
+            venues = arr;
+            localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(arr));
+          }
         }
         const dbAds = aSnap.val();
         if (Array.isArray(dbAds) && dbAds.length) {
@@ -235,7 +251,7 @@
     const tbody = document.getElementById("venueTableBody");
     if (!tbody) return;
     if (!venues.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#777;">등록된 웨딩홀이 없습니다. 위 폼에서 추가하거나 index에서 가져오세요.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#777;">등록된 웨딩홀이 없습니다. 위 폼에서 추가하거나 전체 목록 동기화를 눌러주세요.</td></tr>`;
       return;
     }
     tbody.innerHTML = venues.slice(0, 100).map((v, idx) => {
@@ -331,6 +347,11 @@
   };
 
   window.pushAllToRealtimeDB = async function() {
+    if (!venues.length && Array.isArray(window.WEDIGY_INITIAL_VENUES)) {
+      venues = window.WEDIGY_INITIAL_VENUES.slice();
+      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+      renderVenueTable();
+    }
     if (!window.wedigyDb) {
       alert("Realtime DB 연결 객체가 없습니다.");
       return;
@@ -354,7 +375,6 @@
   };
 
   window.logoutAdmin = async function() {
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
     if (window.wedigyAuth) {
       try { await window.wedigyAuth.signOut(); } catch (e) {}
     }
