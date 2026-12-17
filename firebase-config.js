@@ -6,8 +6,8 @@
     projectId: "wedigy-2fc98",
     storageBucket: "wedigy-2fc98.firebasestorage.app",
     messagingSenderId: "1003133517014",
-    appId: "1:1003133517014:web:532a71984f16e713fcdd77",
-    measurementId: "G-7V27736CRJ"
+    appId: "1:1003133517014:web:68382e2722e0cfeafcdd77",
+    measurementId: "G-TP0M715LES"
   };
 
   if (typeof firebase !== "undefined" && !firebase.apps.length) {
