@@ -339,25 +339,35 @@
       }
     };
 
-    venues.unshift(newItem);
-    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
-    if (window.wedigyDb) {
-      await window.wedigyDb.ref("halls").set(venues);
+    try {
+      venues.unshift(newItem);
+      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+      if (window.wedigyDb) {
+        await window.wedigyDb.ref("halls").set(venues);
+      }
+      document.getElementById("addVenueForm").reset();
+      renderVenueTable();
+      alert("웨딩홀이 추가되고 DB에 저장되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("저장 중 오류가 발생했습니다. 콘솔을 확인해 주세요.");
     }
-    document.getElementById("addVenueForm").reset();
-    renderVenueTable();
-    alert("웨딩홀이 추가되고 DB에 저장되었습니다.");
     return false;
   };
 
   window.deleteVenue = async function(index) {
     if (!confirm("해당 웨딩홀을 삭제할까요?")) return;
-    venues.splice(index, 1);
-    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
-    if (window.wedigyDb) {
-      await window.wedigyDb.ref("halls").set(venues);
+    try {
+      venues.splice(index, 1);
+      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
+      if (window.wedigyDb) {
+        await window.wedigyDb.ref("halls").set(venues);
+      }
+      renderVenueTable();
+    } catch (err) {
+      console.error(err);
+      alert("삭제 중 오류가 발생했습니다. 콘솔을 확인해 주세요.");
     }
-    renderVenueTable();
   };
 
   window.deleteAllVenues = async function() {
@@ -368,13 +378,18 @@
     if (!confirm(`등록된 웨딩홀 ${venues.length}건을 모두 삭제하시겠습니까?`)) return;
     if (!confirm("정말 전체 삭제할까요? Realtime DB의 halls 데이터도 비워집니다.")) return;
 
-    venues = [];
-    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify([]));
-    if (window.wedigyDb) {
-      await window.wedigyDb.ref("halls").set([]);
+    try {
+      venues = [];
+      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify([]));
+      if (window.wedigyDb) {
+        await window.wedigyDb.ref("halls").set([]);
+      }
+      renderVenueTable();
+      alert("전체 웨딩홀 데이터가 삭제되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("전체 삭제 중 오류가 발생했습니다. 콘솔을 확인해 주세요.");
     }
-    renderVenueTable();
-    alert("전체 웨딩홀 데이터가 삭제되었습니다.");
   };
 
   window.pushAllToRealtimeDB = async function() {
@@ -387,8 +402,13 @@
       alert("Realtime DB 연결 객체가 없습니다.");
       return;
     }
-    await window.wedigyDb.ref("halls").set(venues);
-    alert("현재 웨딩홀 목록이 Realtime DB에 동기화되었습니다.");
+    try {
+      await window.wedigyDb.ref("halls").set(venues);
+      alert("현재 웨딩홀 목록이 Realtime DB에 동기화되었습니다.");
+    } catch (err) {
+      console.error(err);
+      alert("동기화 중 오류가 발생했습니다. 콘솔을 확인해 주세요.");
+    }
   };
 
   window.saveAdSlots = async function() {
@@ -400,7 +420,13 @@
     }));
     localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
     if (window.wedigyDb) {
-      await window.wedigyDb.ref("adSlots").set(adSlots);
+      try {
+        await window.wedigyDb.ref("adSlots").set(adSlots);
+      } catch (err) {
+        console.error(err);
+        alert("광고 설정 DB 저장 중 오류가 발생했습니다.");
+        return;
+      }
     }
     alert("광고 슬롯 설정이 저장되었습니다.");
   };
