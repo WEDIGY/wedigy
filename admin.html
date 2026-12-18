@@ -271,7 +271,7 @@
 
 <script>
 (function() {
-  const ADMIN_EMAIL = "a52431372@gmail.com";
+const ADMIN_EMAILS = ["a52431372@gmail.com", "nky0417@gmail.com"];
   const STORAGE_KEY_HALLS = "wedigy_halls_v1";
   const STORAGE_KEY_ADS = "wedigy_ads_v1";
 
@@ -299,8 +299,9 @@
   }));
   let isInitialized = false;
 
-  function isAllowedAdmin(user) {
-    return !!(user && String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+function isAllowedAdmin(user) {
+    const email = String(user && user.email || "").trim().toLowerCase();
+    return !!(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
   }
 
   async function blockAndRedirect(user) {
