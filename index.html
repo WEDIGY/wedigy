@@ -115,6 +115,7 @@
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
   .field label small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .filter-sub { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
 
   .pill-grid { display: flex; gap: 8px; flex-wrap: wrap; }
   .choice-chip {
@@ -125,6 +126,14 @@
   .choice-chip.selected {
     border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700;
   }
+  .budget-custom-wrap {
+    margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px;
+  }
+  .budget-custom-wrap input {
+    width: 210px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 13px;
+  }
+  .budget-hint { font-size: 12px; font-weight: 700; color: var(--accent); }
   .notice-box {
     background: #fbf8f5; border: 1px solid var(--line); border-radius: 12px;
     padding: 13px 16px; font-size: 13px; color: var(--ink); margin-top: 8px;
@@ -207,88 +216,28 @@
   @media (max-width: 480px) { .sub-scores { grid-template-columns: repeat(2, 1fr); } }
 
   .staff-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(25, 20, 22, 0.55);
-    backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(25, 20, 22, 0.55); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
   }
   .staff-modal-backdrop.open { display: flex; }
   .staff-modal-card {
-    width: 100%;
-    max-width: 390px;
-    background: #fff;
-    border-radius: 18px;
-    padding: 24px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
-    border: 1px solid rgba(139, 94, 102, 0.15);
+    width: 100%; max-width: 390px; background: #fff; border-radius: 18px; padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18); border: 1px solid rgba(139, 94, 102, 0.15);
   }
-  .staff-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-  .staff-modal-header h3 {
-    margin: 0;
-    font-size: 18px;
-    color: #2f2326;
-  }
-  .staff-modal-close {
-    border: none;
-    background: transparent;
-    font-size: 22px;
-    cursor: pointer;
-    color: #7a6a6e;
-    line-height: 1;
-    padding: 4px;
-  }
-  .staff-modal-desc {
-    margin: 0 0 16px;
-    font-size: 13px;
-    color: #6b5b5f;
-    line-height: 1.5;
-  }
+  .staff-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .staff-modal-header h3 { margin: 0; font-size: 18px; color: #2f2326; }
+  .staff-modal-close { border: none; background: transparent; font-size: 22px; cursor: pointer; color: #7a6a6e; line-height: 1; padding: 4px; }
+  .staff-modal-desc { margin: 0 0 16px; font-size: 13px; color: #6b5b5f; line-height: 1.5; }
   .staff-field { margin-bottom: 14px; }
-  .staff-field label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: #3c2e31;
-    margin-bottom: 6px;
-  }
-  .staff-field input {
-    width: 100%;
-    padding: 11px 12px;
-    border-radius: 10px;
-    border: 1px solid #dfd3d6;
-    font-size: 14px;
-    outline: none;
-  }
-  .staff-field input:focus {
-    border-color: #8b5e66;
-    box-shadow: 0 0 0 3px rgba(139, 94, 102, 0.12);
-  }
+  .staff-field label { display: block; font-size: 13px; font-weight: 600; color: #3c2e31; margin-bottom: 6px; }
+  .staff-field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #dfd3d6; font-size: 14px; outline: none; }
+  .staff-field input:focus { border-color: #8b5e66; box-shadow: 0 0 0 3px rgba(139, 94, 102, 0.12); }
   .staff-login-err {
-    display: none;
-    margin-bottom: 12px;
-    padding: 9px 12px;
-    border-radius: 8px;
-    background: #fff2f2;
-    color: #b42318;
-    font-size: 12.5px;
-    border: 1px solid #fecdca;
+    display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 8px;
+    background: #fff2f2; color: #b42318; font-size: 12.5px; border: 1px solid #fecdca;
   }
   .staff-login-err.show { display: block; }
-  .staff-modal-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 18px;
-  }
+  .staff-modal-actions { display: flex; gap: 8px; margin-top: 18px; }
   .staff-modal-actions .btn { flex: 1; justify-content: center; }
 </style>
 </head>
@@ -333,7 +282,7 @@
     <form id="staffLoginForm" onsubmit="return window.handleStaffLogin(event)">
       <div class="staff-field">
         <label for="staffNameInput">관리자 이메일</label>
-       <input id="staffNameInput" type="email" placeholder="관리자 이메일을 입력하세요" autocomplete="username" required />
+        <input id="staffNameInput" type="email" placeholder="관리자 이메일을 입력하세요" autocomplete="username" required />
       </div>
       <div class="staff-field">
         <label for="staffPassInput">비밀번호</label>
@@ -355,9 +304,19 @@
 
 <script>
 const ADMIN_EMAIL = "a52431372@gmail.com";
+const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 고정 기준(만원)
+
+const BUDGET_PRESETS = [
+  { value: null, label: "상관없음" },
+  { value: 800, label: "800만 원 이하" },
+  { value: 1200, label: "1,200만 원대" },
+  { value: 1600, label: "1,600만 원대" },
+  { value: 2200, label: "2,200만 원대" },
+  { value: 3000, label: "3,000만 원 이상" }
+];
 
 const CATEGORIES = [
-  { key: "rental", name: "대관 조건", desc: "홀 대여 구성 및 조건 적합성" },
+  { key: "rental", name: "대관 조건", desc: "홀 대여 구성 및 예산 대비 비율 적합성" },
   { key: "meal", name: "식사 방향", desc: "연회 대접 성향 및 만족도 균형" },
   { key: "food", name: "음식", desc: "음식 종류, 맛, 구성, 연회 만족도" },
   { key: "interior", name: "인테리어", desc: "홀 디자인, 분위기, 조명, 공간·연출" },
@@ -515,6 +474,21 @@ function getVenueSigungu(v) {
   return parts.length >= 2 ? parts[1] : "전체";
 }
 
+function getVenueRentalFee(v) {
+  const priv = v?.adminPrivate || {};
+  const raw = priv.samedayRentalFee ?? priv.baseRentalFee ?? v?.rentalFee ?? 0;
+  const fee = Number(raw);
+  return Number.isFinite(fee) ? fee : 0;
+}
+
+function hasValidRentalFee(v) {
+  return getVenueRentalFee(v) > 0;
+}
+
+function getActiveVenues() {
+  return (state.venues || []).filter(v => v && hasValidRentalFee(v));
+}
+
 const STORAGE_KEY = "wedigy_state_v14";
 const STORAGE_KEY_HALLS = "wedigy_halls_v1";
 const STORAGE_KEY_ADS = "wedigy_ads_v1";
@@ -524,7 +498,14 @@ function loadState() {
     step: 0,
     sidoFilter: "전체",
     sigunguFilter: "전체",
-    preNeeds: { budgetStyle: "none", hallMoodPref: "none", diningPref: "none", guestScalePref: "none", dayType: "sat" },
+    preNeeds: {
+      budgetStyle: "none",
+      hallMoodPref: "none",
+      diningPref: "none",
+      guestScalePref: "none",
+      dayType: "sat",
+      venueBudgetManwon: null
+    },
     activeCatTab: "all",
     weights: { rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 },
     answers: {},
@@ -535,6 +516,7 @@ function loadState() {
 }
 
 let state = loadState();
+window.wedigyFilterState = state.preNeeds;
 
 function syncFromAdminStorage() {
   try {
@@ -550,6 +532,7 @@ function syncFromAdminStorage() {
     const savedAds = localStorage.getItem(STORAGE_KEY_ADS);
     if (savedAds) state.adminSlots = JSON.parse(savedAds);
   } catch (e) {}
+  window.wedigyFilterState = state.preNeeds;
 }
 syncFromAdminStorage();
 
@@ -616,16 +599,6 @@ const DEFAULT_AD_SLOTS = [
 
 function renderAdSlot(slotId, layoutClass = "tier-leaderboard") {
   return "";
-  const def = DEFAULT_AD_SLOTS.find(s => s.id === slotId);
-  if (!def) return "";
-  const idx = DEFAULT_AD_SLOTS.findIndex(s => s.id === slotId);
-  const adminSlot = Array.isArray(state.adminSlots) ? state.adminSlots[idx] : null;
-  if (adminSlot && adminSlot.enabled && adminSlot.type === "banner" && adminSlot.codeOrImg) {
-    const linkOpen = adminSlot.linkUrl ? `<a href="${adminSlot.linkUrl}" target="_blank" rel="noopener" style="display:block">` : "";
-    const linkClose = adminSlot.linkUrl ? `</a>` : "";
-    return `<div class="ad-slot ${layoutClass}" style="border-style:solid;border-color:#cfe2d8;background:#fff"><div class="ad-tag-row"><span class="ad-badge">${adminSlot.label || def.slotName}</span><span class="ad-size-info">${def.sizeSpec}</span></div>${linkOpen}<img src="${adminSlot.codeOrImg}" alt="${adminSlot.label || def.slotName}" style="max-width:100%;max-height:140px;object-fit:contain;border-radius:8px" />${linkClose}</div>`;
-  }
-  return `<div class="ad-slot ${layoutClass}"><div class="ad-tag-row"><span class="ad-badge">AD · ${adminSlot && adminSlot.label ? adminSlot.label : def.slotName}</span><span class="ad-size-info">규격: ${def.sizeSpec}</span></div><div class="ad-body"><div class="ad-body-text"><strong>광고 영역 (${def.sizeSpec})</strong><span>제휴·배너 광고 문의 영역입니다.</span></div></div></div>`;
 }
 
 function goHome() {
@@ -660,7 +633,8 @@ function selectSigungu(sigungu) { state.sigunguFilter = sigungu; saveState(); re
 function getFilteredPool() {
   const sido = normalizeSido(state.sidoFilter || "전체");
   const sigungu = state.sigunguFilter || "전체";
-  return state.venues.filter(v => {
+  const activePool = getActiveVenues();
+  return activePool.filter(v => {
     if (sido !== "전체" && getVenueSido(v) !== sido) return false;
     if (sigungu !== "전체" && getVenueSigungu(v) !== sigungu) return false;
     return true;
@@ -675,7 +649,48 @@ function getRegionSummaryLabel() {
   return `${sido} · ${sigungu}`;
 }
 
-function setPreNeed(field, id) { state.preNeeds[field] = id; saveState(); render(); }
+function setPreNeed(field, id) {
+  state.preNeeds[field] = id;
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  render();
+}
+
+function selectBudgetPreset(val) {
+  const num = val === "" || val === null || val === undefined ? null : Number(val);
+  state.preNeeds.venueBudgetManwon = Number.isFinite(num) && num > 0 ? num : null;
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  render();
+}
+window.selectBudgetPreset = selectBudgetPreset;
+
+function handleCustomBudgetInput(value) {
+  const num = Number(value);
+  if (!value || !Number.isFinite(num) || num <= 0) {
+    state.preNeeds.venueBudgetManwon = null;
+  } else {
+    state.preNeeds.venueBudgetManwon = Math.round(num);
+  }
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+
+  const hint = document.getElementById("budgetSummaryText");
+  if (hint) {
+    hint.textContent = state.preNeeds.venueBudgetManwon
+      ? `현재 기준: 대관+식대+스드메(390만) 목표 ${Number(state.preNeeds.venueBudgetManwon).toLocaleString()}만 원`
+      : "현재 기준: 예산 제한 없음(체급·조건 기준)";
+  }
+  document.querySelectorAll("#budgetPresetRow .choice-chip").forEach(btn => {
+    const presetVal = btn.getAttribute("data-budget");
+    const isMatch = state.preNeeds.venueBudgetManwon === null
+      ? presetVal === ""
+      : Number(presetVal) === state.preNeeds.venueBudgetManwon;
+    btn.classList.toggle("selected", isMatch);
+  });
+}
+window.handleCustomBudgetInput = handleCustomBudgetInput;
+
 function weightSum() { return CATEGORIES.reduce((acc, c) => acc + Number(state.weights[c.key] || 0), 0); }
 function setWeight(key, val) { state.weights[key] = Math.max(0, Math.min(100, Number(val) || 0)); saveState(); render(); }
 function setAnswer(qId, optIdx) { state.answers[qId] = optIdx; saveState(); render(); }
@@ -693,7 +708,31 @@ function getPreBudgetSummaryText() {
   if (gs && gs.id !== "none") parts.push(gs.label);
   const dt = PRE_NEEDS.dayType.find(x => x.id === (n.dayType || "sat"));
   if (dt) parts.push(dt.id === "any" ? "요일 상관없음" : `${dt.label} 예식`);
+  if (n.venueBudgetManwon) parts.push(`목표 식장예산 약 ${Number(n.venueBudgetManwon).toLocaleString()}만 원`);
   return parts.join(" · ");
+}
+
+function evaluateVenueBudgetFit(v, extraCostManwon = DEFAULT_SDM_EXTRA_COST_MANWON) {
+  if (!hasValidRentalFee(v)) return 0;
+  const budget = Number(state.preNeeds?.venueBudgetManwon || 0);
+  if (!budget) return null; // 예산 미선택 시 기존 체급·조건 점수 사용
+
+  const rental = getVenueRentalFee(v);
+  const priv = v.adminPrivate || {};
+  const mealPerPerson = Number(priv.mealPriceAdult || 0);
+  const minGuarantee = Number(v.minGuarantee || 0);
+  const mealTotalManwon = (mealPerPerson > 0 && minGuarantee > 0)
+    ? (mealPerPerson * minGuarantee) / 10000
+    : 0;
+
+  const estimatedTotalManwon = rental + mealTotalManwon + Number(extraCostManwon || 0);
+  const ratioPct = (estimatedTotalManwon / budget) * 100;
+
+  if (ratioPct <= 85) return 98;
+  if (ratioPct <= 100) return 92;
+  if (ratioPct <= 115) return 78;
+  if (ratioPct <= 130) return 64;
+  return 52;
 }
 
 function evaluateVenueByAI(v) {
@@ -702,25 +741,28 @@ function evaluateVenueByAI(v) {
   const isHigh = tier.includes("하이엔드") || tier.includes("프리미엄");
   const isValue = tier.includes("실속") || tier.includes("가성비");
 
-  let rentalFit = 84;
-  if (n.budgetStyle === "value") rentalFit = isValue ? 96 : (isHigh ? 70 : 85);
-  else if (n.budgetStyle === "premium") rentalFit = isHigh ? 96 : (isValue ? 72 : 85);
-  else if (n.budgetStyle === "balanced") rentalFit = (!isHigh && !isValue) ? 95 : 84;
+  const budgetFit = evaluateVenueBudgetFit(v, DEFAULT_SDM_EXTRA_COST_MANWON);
+  let rentalFit = budgetFit !== null
+    ? budgetFit
+    : (n.budgetStyle === "value" ? (isValue ? 96 : (isHigh ? 70 : 85))
+      : n.budgetStyle === "premium" ? (isHigh ? 96 : (isValue ? 72 : 85))
+      : n.budgetStyle === "balanced" ? ((!isHigh && !isValue) ? 95 : 84)
+      : 84);
 
   const q1 = state.answers[1] ?? 2;
   const q2 = state.answers[2] ?? 2;
   const q3 = state.answers[3] ?? 2;
   const q4 = state.answers[4] ?? 2;
-  rentalFit -= Math.abs(q1 - (isHigh ? 4 : isValue ? 0 : 2)) * 3;
-  rentalFit += (q2 >= 3 && isHigh) ? 3 : ((q2 <= 1 && isValue) ? 3 : 0);
+  rentalFit -= Math.abs(q1 - (isHigh ? 4 : isValue ? 0 : 2)) * (budgetFit !== null ? 1.5 : 3);
+  rentalFit += (q2 >= 3 && isHigh) ? 2 : ((q2 <= 1 && isValue) ? 2 : 0);
   rentalFit += (q3 >= 3) ? (isValue ? 2 : 1) : 0;
   rentalFit += (q4 >= 3 && !isHigh) ? 2 : 0;
 
   const dayPref = n.dayType || "sat";
   const hallText = String(v.hallName || "");
-  if (dayPref === "weekday") rentalFit += isValue ? 4 : (!isHigh ? 2 : -2);
-  else if (dayPref === "sun") rentalFit += hallText.includes("(일)") ? 5 : (hallText.includes("(토)") ? -3 : (isValue ? 2 : 0));
-  else if (dayPref === "sat") rentalFit += hallText.includes("(토)") ? 5 : (hallText.includes("(일)") ? -3 : (isHigh ? 2 : 0));
+  if (dayPref === "weekday") rentalFit += isValue ? 3 : (!isHigh ? 1 : -2);
+  else if (dayPref === "sun") rentalFit += hallText.includes("(일)") ? 4 : (hallText.includes("(토)") ? -3 : (isValue ? 1 : 0));
+  else if (dayPref === "sat") rentalFit += hallText.includes("(토)") ? 4 : (hallText.includes("(일)") ? -3 : (isHigh ? 1 : 0));
   rentalFit = Math.max(50, Math.min(100, Math.round(rentalFit)));
 
   const q5 = state.answers[5] ?? 2;
@@ -806,7 +848,7 @@ function evaluateVenueByAI(v) {
 
 function getRankedVenues() {
   const pool = getFilteredPool();
-  const list = pool.length ? pool : state.venues;
+  const list = pool.length ? pool : getActiveVenues();
   return list.map(evaluateVenueByAI).sort((a, b) => b.finalScore - a.finalScore);
 }
 
@@ -816,7 +858,8 @@ function buildReasonText(item) {
     .slice(0, 2)
     .map(c => `${c.name}(적합도 ${item.fitScores[c.key]}점)`);
   const locText = `${getVenueSido(item)} ${getVenueSigungu(item)}`;
-  return `${item.name} ${item.hallName}(${locText})은(는) ${topCats.join(", ")} 항목에서 강점을 보이며, ${item.interiorStyle} 분위기에 ${item.foodType} 연회 구성이 반영되었습니다.`;
+  const rental = getVenueRentalFee(item);
+  return `${item.name} ${item.hallName}(${locText})은(는) ${topCats.join(", ")} 항목에서 강점을 보이며, 대관료 ${rental.toLocaleString()}만 원 기준에 ${item.interiorStyle} 분위기와 ${item.foodType} 연회 구성이 반영되었습니다.`;
 }
 
 function toggleCompare(id) {
@@ -866,23 +909,25 @@ function render() {
 function renderStepPreNeeds() {
   const currentSido = normalizeSido(state.sidoFilter || "전체");
   const currentSigungu = state.sigunguFilter || "전체";
+  const activeVenues = getActiveVenues();
   const matchedCount = getFilteredPool().length;
   const n = state.preNeeds || {};
+  const selectedBudget = n.venueBudgetManwon ?? null;
 
   const sigunguOptions = currentSido === "전체"
     ? []
-    : ["전체", ...[...new Set(state.venues.filter(v => getVenueSido(v) === currentSido).map(v => getVenueSigungu(v)).filter(x => x && x !== "전체"))]];
+    : ["전체", ...[...new Set(activeVenues.filter(v => getVenueSido(v) === currentSido).map(v => getVenueSigungu(v)).filter(x => x && x !== "전체"))]];
 
   return `
     <div class="card">
       <h2>1단계 · 도·광역시 / 도시 선택 및 선호 스타일 진단</h2>
-      <p class="lead">원하시는 지역과 예식 스타일을 선택해 주세요. (금액·견적·프로모션 관리는 관리자 페이지에서 일원화 관리됩니다.)</p>
+      <p class="lead">원하시는 지역과 예식 스타일을 선택해 주세요. (대관료 미입력 0원 홀은 추후 금액 등록 전까지 추천 풀에서 제외됩니다.)</p>
 
       <div class="field">
         <label>도 / 광역시 선택 (1차 지역)</label>
         <div class="pill-grid">
           ${SIDO_LIST.map(s => {
-            const cnt = s === "전체" ? state.venues.length : state.venues.filter(v => getVenueSido(v) === s).length;
+            const cnt = s === "전체" ? activeVenues.length : activeVenues.filter(v => getVenueSido(v) === s).length;
             return `<button type="button" class="choice-chip ${currentSido === s ? "selected" : ""}" onclick="selectSido('${s}')">${s} <small style="opacity:.75">(${cnt})</small></button>`;
           }).join("")}
         </div>
@@ -894,8 +939,8 @@ function renderStepPreNeeds() {
           <div class="pill-grid">
             ${sigunguOptions.length ? sigunguOptions.map(sg => {
               const sgCnt = sg === "전체"
-                ? state.venues.filter(v => getVenueSido(v) === currentSido).length
-                : state.venues.filter(v => getVenueSido(v) === currentSido && getVenueSigungu(v) === sg).length;
+                ? activeVenues.filter(v => getVenueSido(v) === currentSido).length
+                : activeVenues.filter(v => getVenueSido(v) === currentSido && getVenueSigungu(v) === sg).length;
               return `<button type="button" class="choice-chip ${currentSigungu === sg ? "selected" : ""}" onclick="selectSigungu('${sg}')">${sg} <small style="opacity:.75">(${sgCnt})</small></button>`;
             }).join("") : `<span class="muted">해당 지역 세부 도시 데이터 준비 중입니다.</span>`}
           </div>
@@ -937,12 +982,44 @@ function renderStepPreNeeds() {
         </div>
       </div>
 
+      <div class="field">
+        <label>
+          6) 예상 식장 비용 (대관료 + 식대)
+          <span class="filter-sub">대관료 + 식대 + 평균 스드메(390만 원) 합산 비중으로 점수화됩니다.</span>
+        </label>
+        <div class="pill-grid" id="budgetPresetRow">
+          ${BUDGET_PRESETS.map(p => {
+            const isSelected = selectedBudget === p.value;
+            const attrVal = p.value === null ? "" : String(p.value);
+            const handlerVal = p.value === null ? "null" : String(p.value);
+            return `<button type="button" class="choice-chip ${isSelected ? "selected" : ""}" data-budget="${attrVal}" onclick="selectBudgetPreset(${handlerVal})">${p.label}</button>`;
+          }).join("")}
+        </div>
+        <div class="budget-custom-wrap">
+          <label for="customBudgetManwon" style="margin:0;">직접 입력(만원)</label>
+          <input
+            type="number"
+            id="customBudgetManwon"
+            min="100"
+            step="50"
+            placeholder="예: 1500 (대관+식대 기준)"
+            value="${selectedBudget !== null ? selectedBudget : ""}"
+            oninput="handleCustomBudgetInput(this.value)"
+          />
+          <span class="budget-hint" id="budgetSummaryText">
+            ${selectedBudget
+              ? `현재 기준: 대관+식대+스드메(390만) 목표 ${Number(selectedBudget).toLocaleString()}만 원`
+              : "현재 기준: 예산 제한 없음(체급·조건 기준)"}
+          </span>
+        </div>
+      </div>
+
       <div class="notice-box">
         <strong>현재 선택 기준:</strong> ${getPreBudgetSummaryText()} (매칭 홀 ${matchedCount}곳)
       </div>
 
       <div class="actions-row">
-        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:'none',diningPref:'none',guestScalePref:'none',dayType:'sat'};saveState();render()">선택 초기화</button>
+        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:'none',diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
         <button type="button" class="btn primary" onclick="goStep(1)">중요도 배점하기 →</button>
       </div>
     </div>
@@ -1003,14 +1080,16 @@ function renderStepResults() {
     saveState();
     return renderStepSurvey();
   }
+  const activeVenues = getActiveVenues();
   const ranked = getRankedVenues().slice(0, 5);
-  const compared = state.venues.filter(v => state.compareIds.includes(v.id)).map(evaluateVenueByAI);
+  const compared = activeVenues.filter(v => state.compareIds.includes(v.id)).map(evaluateVenueByAI);
   return `
     <div class="card">
       <h2>4단계 · 나에게 맞는 웨딩홀 TOP 5</h2>
       <p class="lead">적용 기준: <strong>${getPreBudgetSummaryText()}</strong> · 중요도 합계 ${weightSum()}점</p>
       ${ranked.map((item, idx) => {
         const isCompared = state.compareIds.includes(item.id);
+        const rental = getVenueRentalFee(item);
         return `
           <div class="venue-card">
             <div class="venue-head">
@@ -1018,7 +1097,7 @@ function renderStepResults() {
                 <span class="rank-badge">TOP ${idx + 1}</span>
                 <span class="pill neutral" style="margin-left:6px">${getVenueSido(item)} ${getVenueSigungu(item)} · ${item.tierGrade || "표준"}</span>
                 <h3 style="margin:8px 0 2px;font-size:18px">${item.name} — ${item.hallName}</h3>
-                <div class="muted">${item.interiorStyle} · ${item.foodType} · 확인일 ${item.lastVerified}</div>
+                <div class="muted">대관료 ${rental.toLocaleString()}만 원 · ${item.interiorStyle} · ${item.foodType} · 확인일 ${item.lastVerified}</div>
               </div>
               <div style="text-align:right">
                 <div class="total-score">${item.finalScore}점</div>
@@ -1133,7 +1212,6 @@ syncFromRealtimeDB();
   };
 })();
 </script>
-    <!-- 애드센스 정보성 콘텐츠 보강 섹션 (웨디지) -->
 <section id="wedigy-guide" style="max-width: 960px; margin: 48px auto; padding: 24px; line-height: 1.75; color: #222; background: #fff; border-top: 1px solid #e5e7eb;">
   <h2>웨딩홀 견적 비교 가이드 및 체크포인트</h2>
   <p>
