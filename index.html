@@ -541,7 +541,9 @@ function syncFromAdminStorage() {
     const savedHalls = localStorage.getItem(STORAGE_KEY_HALLS);
     if (savedHalls) {
       const parsed = JSON.parse(savedHalls);
-      if (Array.isArray(parsed) && parsed.length) state.venues = parsed;
+      if (Array.isArray(parsed) && parsed.length) {
+        state.venues = parsed.filter(Boolean);
+      }
     }
   } catch (e) {}
   try {
@@ -555,28 +557,44 @@ async function syncFromRealtimeDB() {
   try {
     if (!window.wedigyDb) return;
     const [hallsSnap, adsSnap] = await Promise.all([
-      window.wedigyDb.ref("wedigy_halls").once("value"),
-      window.wedigyDb.ref("wedigy_ads").once("value")
+      window.wedigyDb.ref("halls").once("value"),
+      window.wedigyDb.ref("adSlots").once("value")
     ]);
+
     const dbHalls = hallsSnap.val();
-    if (Array.isArray(dbHalls) && dbHalls.length) {
-      state.venues = dbHalls;
-      localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(dbHalls));
+    let normalizedHalls = [];
+    if (Array.isArray(dbHalls)) {
+      normalizedHalls = dbHalls.filter(Boolean);
     } else if (dbHalls && typeof dbHalls === "object") {
-      const arr = Object.values(dbHalls);
-      if (arr.length) {
-        state.venues = arr;
-        localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(arr));
-      }
+      normalizedHalls = Object.values(dbHalls).filter(Boolean);
     }
+
+    if (normalizedHalls.length) {
+      state.venues = normalizedHalls;
+      try {
+        localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(normalizedHalls));
+      } catch (e) {}
+    }
+
     const dbAds = adsSnap.val();
     if (Array.isArray(dbAds) && dbAds.length) {
       state.adminSlots = dbAds;
-      localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(dbAds));
+      try {
+        localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(dbAds));
+      } catch (e) {}
+    } else if (dbAds && typeof dbAds === "object") {
+      const adArr = Object.values(dbAds);
+      if (adArr.length) {
+        state.adminSlots = adArr;
+        try {
+          localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adArr));
+        } catch (e) {}
+      }
     }
+
     render();
   } catch (e) {
-    console.warn("RealtimeDB 동기화 대기:", e);
+    console.warn("RealtimeDB 동기화 실패:", e);
   }
 }
 
@@ -828,7 +846,7 @@ function render() {
   if (state.step === 3) bodyHtml = renderStepResults();
 
   const sideAdCol = `<aside class="side-ad-rail">${renderAdSlot("slot-side-skyscraper", "tier-skyscraper")}${renderAdSlot("slot-side-square-1", "tier-square")}${renderAdSlot("slot-side-square-2", "tier-square")}${renderAdSlot("slot-side-square-3", "tier-square")}${renderAdSlot("slot-side-tall-bottom", "tier-skyscraper")}</aside>`;
-const bottomMidAd = `
+  const bottomMidAd = `
   <div class="card" style="padding:18px;background:linear-gradient(135deg,#2a2123 0%,#1c1618 100%);color:#fff;border:1px solid rgba(182,149,108,0.45);position:relative;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <div>
