@@ -303,7 +303,7 @@
 <script src="./firebase-config.js"></script>
 
 <script>
-const ADMIN_EMAIL = "a52431372@gmail.com";
+const ADMIN_EMAILS = ["a52431372@gmail.com", "nky0417@naver.com"];
 const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 기본 기준(만원)
 
 const BUDGET_PRESETS = [
@@ -1161,10 +1161,10 @@ render();
 syncFromRealtimeDB();
 
 (function() {
-  function isAllowedAdmin(user) {
-    return !!(user && String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase());
+ function isAllowedAdmin(user) {
+    const email = String(user && user.email || "").trim().toLowerCase();
+    return !!(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
   }
-
   window.openStaffLoginModal = function() {
     const modal = document.getElementById("staffLoginModal");
     const err = document.getElementById("staffLoginError");
