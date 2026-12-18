@@ -10,10 +10,14 @@
     measurementId: "G-TP0M715LES"
   };
 
-  if (typeof firebase !== "undefined" && !firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+  if (typeof firebase !== "undefined") {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    window.wedigyAuth = firebase.auth();
+    window.wedigyDb = firebase.database();
+  } else {
+    window.wedigyAuth = null;
+    window.wedigyDb = null;
   }
-
-  window.wedigyAuth = typeof firebase !== "undefined" ? firebase.auth() : null;
-  window.wedigyDb = typeof firebase !== "undefined" ? firebase.database() : null;
 })();
