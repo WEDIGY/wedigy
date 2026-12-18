@@ -1284,5 +1284,200 @@ syncFromRealtimeDB();
     </div>
   </footer>
 </section>
+    <style>
+  .wedigy-content-wrap {
+    max-width: 1180px;
+    margin: 36px auto 0;
+    padding: 0 20px 28px;
+    color: #1f1c1a;
+    line-height: 1.65;
+  }
+  .wedigy-info-card {
+    background: #fff;
+    border: 1px solid #e6ddd3;
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(31, 28, 26, 0.04);
+  }
+  .wedigy-info-card h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    color: #8f4a58;
+  }
+  .wedigy-info-card h3 {
+    margin: 14px 0 6px;
+    font-size: 15.5px;
+    color: #2b2522;
+  }
+  .wedigy-info-card p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #4a423c;
+  }
+  .wedigy-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .wedigy-guide-box {
+    background: #faf7f3;
+    border: 1px solid #ece4db;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .wedigy-guide-box strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14.5px;
+    color: #8f4a58;
+  }
+  .wedigy-check-list {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 14px;
+    color: #4a423c;
+  }
+  .wedigy-check-list li {
+    margin-bottom: 6px;
+  }
+  .wedigy-faq-item {
+    border-top: 1px solid #ece4db;
+    padding: 14px 0;
+  }
+  .wedigy-faq-item:first-of-type {
+    border-top: 0;
+    padding-top: 6px;
+  }
+  .wedigy-faq-q {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #2b2522;
+  }
+  .wedigy-faq-a {
+    margin: 0;
+    font-size: 14px;
+    color: #4f4741;
+  }
+  .wedigy-footer {
+    max-width: 1180px;
+    margin: 12px auto 0;
+    padding: 20px 20px 44px;
+    border-top: 1px solid #e6ddd3;
+    font-size: 12.5px;
+    color: #6d665f;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wedigy-footer-links {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .wedigy-footer-links a {
+    color: #5c534b;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .wedigy-footer-links a:hover {
+    color: #8f4a58;
+    text-decoration: underline;
+  }
+</style>
+
+<section class="wedigy-content-wrap" aria-label="웨딩홀 견적 비교 가이드">
+  <article class="wedigy-info-card">
+    <h2>웨딩홀 견적 비교 핵심 가이드</h2>
+    <p>
+      웨딩홀 견적은 겉으로 보이는 대관료보다 <strong>식대 × 최소보증인원</strong>과
+      필수 옵션 포함 여부에 따라 최종 총액이 크게 달라집니다. WEDIGY는 지역별·체급별 웨딩홀의
+      기본 조건을 한눈에 비교해 예산 초과를 줄일 수 있도록 돕습니다.
+    </p>
+    <div class="wedigy-guide-grid">
+      <div class="wedigy-guide-box">
+        <strong>1. 대관료 vs 꽃장식 포함 여부</strong>
+        <p>
+          대관료가 저렴해도 생화 장식, 혼구용품, 축포, 연출비가 별도인 경우가 많습니다.
+          반드시 “대관료 포함 항목”과 “별도 필수 옵션”을 나눠서 총액으로 비교해야 합니다.
+        </p>
+      </div>
+      <div class="wedigy-guide-box">
+        <strong>2. 식대 기준과 음주류 포함 여부</strong>
+        <p>
+          1인 식대에 부가세(10%)와 봉사료, 음료·주류 무제한 여부가 포함돼 있는지 확인하세요.
+          같은 55,000원이라도 음주류가 별도라면 하객 200명 기준 수십만 원 이상 차이가 납니다.
+        </p>
+      </div>
+      <div class="wedigy-guide-box">
+        <strong>3. 최소보증인원과 예식 시간대</strong>
+        <p>
+          황금 시간대(토요일 11시~14시)는 보증인원이 높고 할인 폭이 작습니다.
+          예상 하객 수보다 보증인원이 과도하게 높다면 일요일이나 오후 타임으로 조건을 비교해 보세요.
+        </p>
+      </div>
+    </div>
+  </article>
+
+  <article class="wedigy-info-card">
+    <h2>웨딩홀 투어·계약 전 필수 체크리스트</h2>
+    <p>상담실에서 구두로 들은 조건은 계약서 특약에 반드시 문구로 남겨두는 것이 안전합니다.</p>
+    <ul class="wedigy-check-list">
+      <li><strong>예식 간격 및 동선:</strong> 단독홀 여부, 분리/동시 예식 간격(최소 60~90분 권장), 로비 혼잡도 확인</li>
+      <li><strong>주차 및 대중교통:</strong> 자체 주차 대수, 외부 주차장 셔틀 운영 여부, 무료 주차 지원 시간(2~3시간 이상)</li>
+      <li><strong>식사 퀄리티:</strong> 뷔페/코스 메뉴 구성, 시식 가능 인원 및 비용, 답례품 대체 가능 여부</li>
+      <li><strong>계약금 및 위약금 규정:</strong> 계약 해지·일정 변경 시 환불 기준과 보증인원 조정 가능 시점</li>
+      <li><strong>당일 혜택과 프로모션:</strong> 당일 계약 할인 조건(취소 불가 여부)과 잔여 타임 추가 할인 비교</li>
+      <li><strong>스드메 연계 여부:</strong> 홀 자체 패키지 강제 여부, 외부 스튜디오·드레스·메이크업 반입 가능 여부</li>
+    </ul>
+  </article>
+
+  <article class="wedigy-info-card">
+    <h2>자주 묻는 질문 (FAQ)</h2>
+    <div class="wedigy-faq-item">
+      <p class="wedigy-faq-q">Q. WEDIGY의 견적 정보는 실제 계약 금액과 동일한가요?</p>
+      <p class="wedigy-faq-a">
+        WEDIGY에 표시되는 식대, 대관료, 최소보증인원은 수집·검증된 기준 데이터입니다.
+        실제 금액은 예식 시즌(성수기/비수기), 요일, 시간대, 당일 프로모션에 따라 달라질 수 있으므로
+        최종 계약 전 해당 웨딩홀에 직접 확인해 주세요.
+      </p>
+    </div>
+    <div class="wedigy-faq-item">
+      <p class="wedigy-faq-q">Q. 웨딩홀 체급(실속·표준·프리미엄·하이엔드)은 어떤 기준으로 나누나요?</p>
+      <p class="wedigy-faq-a">
+        대관료와 1인 식대 수준, 홀 분위기, 최소보증인원, 주차 및 편의시설 규모를 종합해
+        예산대에 맞는 후보를 빠르게 좁힐 수 있도록 4단계로 구분했습니다.
+      </p>
+    </div>
+    <div class="wedigy-faq-item">
+      <p class="wedigy-faq-q">Q. 견적 비교 시 가장 먼저 결정해야 할 조건은 무엇인가요?</p>
+      <p class="wedigy-faq-a">
+        희망 지역과 예상 하객 수(보증인원), 그리고 전체 예산 상한선을 먼저 정하는 것이 좋습니다.
+        이후 어두운 홀·밝은 홀 같은 분위기와 식사 형태(뷔페·코스) 순으로 후보를 좁히면 효율적입니다.
+      </p>
+    </div>
+    <div class="wedigy-faq-item">
+      <p class="wedigy-faq-q">Q. 정보 수정이나 웨딩홀 추가 요청은 어떻게 하나요?</p>
+      <p class="wedigy-faq-a">
+        최신 프로모션이나 잘못된 가격 정보를 발견하셨다면 하단 문의 채널로 웨딩홀명과 변경 내용을 보내주세요.
+        확인 후 순차적으로 데이터베이스에 반영합니다.
+      </p>
+    </div>
+  </article>
+</section>
+
+<footer class="wedigy-footer">
+  <div>© 2026 WEDIGY. 웨딩홀 견적 비교·정보 정리 서비스.</div>
+  <div class="wedigy-footer-links">
+    <a href="./about.html">서비스 소개</a>
+    <a href="./privacy.html">개인정보처리방침</a>
+    <a href="./terms.html">이용약관</a>
+    <a href="mailto:nky0417@naver.com">문의하기</a>
+  </div>
+</footer>
 </body>
 </html>
