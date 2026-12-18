@@ -37,7 +37,12 @@
     background: #fff; border: 1px solid #e6ddd3; border-radius: 16px;
     padding: 20px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(31, 28, 26, 0.04);
   }
-  .card h2 { margin: 0 0 12px; font-size: 18px; }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .card h2 { margin: 0; font-size: 18px; }
+  .count-label { font-size: 13px; font-weight: 700; color: #665e57; }
   .btn {
     border: 1px solid #d9cfc4; background: #fff; padding: 8px 14px; border-radius: 999px;
     font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
@@ -45,6 +50,8 @@
   .btn:hover { background: #f5f0ea; }
   .btn.primary { background: #8f4a58; color: #fff; border-color: #8f4a58; }
   .btn.danger { background: #fff2f2; color: #b91c1c; border-color: #f8caca; }
+  .btn.danger-solid { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+  .btn.danger-solid:hover { filter: brightness(0.94); }
   .btn.sm { padding: 6px 11px; font-size: 12px; }
 
   .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
@@ -81,7 +88,10 @@
 
   <div class="container">
     <div class="card">
-      <h2>웨딩홀 추가 / DB 저장</h2>
+      <div class="card-head">
+        <h2>웨딩홀 추가 / DB 저장</h2>
+        <span id="venueCountLabel" class="count-label">총 0건</span>
+      </div>
       <form id="addVenueForm" onsubmit="return window.handleAddVenue(event)">
         <div class="grid-form">
           <input id="vSido" type="text" placeholder="시/도 (예: 전북특별자치도)" required />
@@ -100,6 +110,7 @@
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="submit" class="btn primary">+ 웨딩홀 추가 및 DB 저장</button>
           <button type="button" class="btn" onclick="window.pushAllToRealtimeDB()">전체 목록 Realtime DB 동기화</button>
+          <button type="button" class="btn danger-solid" onclick="window.deleteAllVenues()">전체 삭제</button>
         </div>
       </form>
 
@@ -203,7 +214,7 @@
       const localHalls = localStorage.getItem(STORAGE_KEY_HALLS);
       if (localHalls) {
         const parsed = JSON.parse(localHalls);
-        if (Array.isArray(parsed)) venues = parsed;
+        if (Array.isArray(parsed)) venues = parsed.filter(Boolean);
       }
     } catch (e) {}
 
@@ -218,19 +229,16 @@
     if (window.wedigyDb) {
       try {
         const [hSnap, aSnap] = await Promise.all([
-          window.wedigyDb.ref("wedigy_halls").once("value"),
-          window.wedigyDb.ref("wedigy_ads").once("value")
+          window.wedigyDb.ref("halls").once("value"),
+          window.wedigyDb.ref("adSlots").once("value")
         ]);
         const dbHalls = hSnap.val();
-        if (Array.isArray(dbHalls) && dbHalls.length) {
-          venues = dbHalls;
+        if (Array.isArray(dbHalls)) {
+          venues = dbHalls.filter(Boolean);
           localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
         } else if (dbHalls && typeof dbHalls === "object") {
-          const arr = Object.values(dbHalls);
-          if (arr.length) {
-            venues = arr;
-            localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(arr));
-          }
+          venues = Object.values(dbHalls).filter(Boolean);
+          localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
         }
         const dbAds = aSnap.val();
         if (Array.isArray(dbAds) && dbAds.length) {
@@ -247,7 +255,13 @@
     renderAdSlots();
   }
 
+  function updateVenueCount() {
+    const lbl = document.getElementById("venueCountLabel");
+    if (lbl) lbl.textContent = `총 ${venues.length}건`;
+  }
+
   function renderVenueTable() {
+    updateVenueCount();
     const tbody = document.getElementById("venueTableBody");
     if (!tbody) return;
     if (!venues.length) {
@@ -328,7 +342,7 @@
     venues.unshift(newItem);
     localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
     if (window.wedigyDb) {
-      await window.wedigyDb.ref("wedigy_halls").set(venues);
+      await window.wedigyDb.ref("halls").set(venues);
     }
     document.getElementById("addVenueForm").reset();
     renderVenueTable();
@@ -341,9 +355,26 @@
     venues.splice(index, 1);
     localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify(venues));
     if (window.wedigyDb) {
-      await window.wedigyDb.ref("wedigy_halls").set(venues);
+      await window.wedigyDb.ref("halls").set(venues);
     }
     renderVenueTable();
+  };
+
+  window.deleteAllVenues = async function() {
+    if (!venues.length) {
+      alert("삭제할 웨딩홀 데이터가 없습니다.");
+      return;
+    }
+    if (!confirm(`등록된 웨딩홀 ${venues.length}건을 모두 삭제하시겠습니까?`)) return;
+    if (!confirm("정말 전체 삭제할까요? Realtime DB의 halls 데이터도 비워집니다.")) return;
+
+    venues = [];
+    localStorage.setItem(STORAGE_KEY_HALLS, JSON.stringify([]));
+    if (window.wedigyDb) {
+      await window.wedigyDb.ref("halls").set([]);
+    }
+    renderVenueTable();
+    alert("전체 웨딩홀 데이터가 삭제되었습니다.");
   };
 
   window.pushAllToRealtimeDB = async function() {
@@ -356,7 +387,7 @@
       alert("Realtime DB 연결 객체가 없습니다.");
       return;
     }
-    await window.wedigyDb.ref("wedigy_halls").set(venues);
+    await window.wedigyDb.ref("halls").set(venues);
     alert("현재 웨딩홀 목록이 Realtime DB에 동기화되었습니다.");
   };
 
@@ -369,7 +400,7 @@
     }));
     localStorage.setItem(STORAGE_KEY_ADS, JSON.stringify(adSlots));
     if (window.wedigyDb) {
-      await window.wedigyDb.ref("wedigy_ads").set(adSlots);
+      await window.wedigyDb.ref("adSlots").set(adSlots);
     }
     alert("광고 슬롯 설정이 저장되었습니다.");
   };
