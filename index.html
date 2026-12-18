@@ -731,7 +731,7 @@ function getPreBudgetSummaryText() {
 function evaluateVenueBudgetFit(v, extraCostManwon = null) {
   if (!hasValidRentalFee(v)) return 0;
   const budget = Number(state.preNeeds?.venueBudgetManwon || 0);
-  if (!budget) return null; // 예산 미선택 시 기존 체급·조건 점수 사용
+  if (!budget) return null;
 
   const rental = getVenueRentalFee(v);
   const priv = v.adminPrivate || {};
@@ -1161,7 +1161,7 @@ render();
 syncFromRealtimeDB();
 
 (function() {
- function isAllowedAdmin(user) {
+  function isAllowedAdmin(user) {
     const email = String(user && user.email || "").trim().toLowerCase();
     return !!(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
   }
