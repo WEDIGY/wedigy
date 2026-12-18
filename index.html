@@ -130,7 +130,7 @@
     margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px;
   }
   .budget-custom-wrap input {
-    width: 210px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px;
+    width: 180px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px;
     background: #fff; font-size: 13px;
   }
   .budget-hint { font-size: 12px; font-weight: 700; color: var(--accent); }
@@ -304,7 +304,7 @@
 
 <script>
 const ADMIN_EMAIL = "a52431372@gmail.com";
-const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 고정 기준(만원)
+const DEFAULT_SDM_EXTRA_COST_MANWON = 390; // 스드메·필수 부대비용 기본 기준(만원)
 
 const BUDGET_PRESETS = [
   { value: null, label: "상관없음" },
@@ -504,7 +504,8 @@ function loadState() {
       diningPref: "none",
       guestScalePref: "none",
       dayType: "sat",
-      venueBudgetManwon: null
+      venueBudgetManwon: null,
+      sdmCostManwon: DEFAULT_SDM_EXTRA_COST_MANWON
     },
     activeCatTab: "all",
     weights: { rental: 25, meal: 20, food: 20, interior: 20, parking: 10, transport: 5 },
@@ -532,6 +533,9 @@ function syncFromAdminStorage() {
     const savedAds = localStorage.getItem(STORAGE_KEY_ADS);
     if (savedAds) state.adminSlots = JSON.parse(savedAds);
   } catch (e) {}
+  if (state.preNeeds && state.preNeeds.sdmCostManwon === undefined) {
+    state.preNeeds.sdmCostManwon = DEFAULT_SDM_EXTRA_COST_MANWON;
+  }
   window.wedigyFilterState = state.preNeeds;
 }
 syncFromAdminStorage();
@@ -585,17 +589,20 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 }
 
-const DEFAULT_AD_SLOTS = [
-  { id: "slot-top-banner", slotName: "상단 메인 리더보드 배너", sizeSpec: "970×90 / 728×90 (최상단 가로형)" },
-  { id: "slot-mid-leaderboard", slotName: "설문·단계 하단 가로 배너", sizeSpec: "728×90 (본문 하단 가로형)" },
-  { id: "slot-result-infeed-1", slotName: "추천 결과 1차 인피드 배너 (TOP 1~2 사이)", sizeSpec: "728×120 (최상위 인피드 구좌)" },
-  { id: "slot-result-infeed-2", slotName: "추천 결과 2차 인피드 배너 (TOP 3~4 사이)", sizeSpec: "728×120 (중간 인피드 구좌)" },
-  { id: "slot-side-skyscraper", slotName: "우측 사이드 상단 세로 배너", sizeSpec: "250×400 (우측 스카이스크래퍼 1)" },
-  { id: "slot-side-square-1", slotName: "우측 사이드 중단 카드 배너", sizeSpec: "250×250 (우측 정사각형 2)" },
-  { id: "slot-side-square-2", slotName: "우측 사이드 3단 카드 배너", sizeSpec: "250×250 (우측 정사각형 3)" },
-  { id: "slot-side-square-3", slotName: "우측 사이드 4단 카드 배너", sizeSpec: "250×250 (우측 정사각형 4)" },
-  { id: "slot-side-tall-bottom", slotName: "우측 사이드 최하단 연장 배너 (스크롤 끝 지점)", sizeSpec: "250×360 (스크롤 끝단까지 자동 확장)" }
-];
+function getSdmCostManwon() {
+  const raw = Number(state.preNeeds?.sdmCostManwon);
+  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_SDM_EXTRA_COST_MANWON;
+}
+
+function updateBudgetHintText() {
+  const hint = document.getElementById("budgetSummaryText");
+  if (!hint) return;
+  const budget = state.preNeeds?.venueBudgetManwon;
+  const sdm = getSdmCostManwon();
+  hint.textContent = budget
+    ? `현재 기준: 대관+식대+스드메(${sdm.toLocaleString()}만) 목표 ${Number(budget).toLocaleString()}만 원`
+    : `현재 기준: 예산 제한 없음 (스드메 ${sdm.toLocaleString()}만 원 기준)`;
+}
 
 function renderAdSlot(slotId, layoutClass = "tier-leaderboard") {
   return "";
@@ -674,13 +681,8 @@ function handleCustomBudgetInput(value) {
   }
   window.wedigyFilterState = state.preNeeds;
   saveState();
+  updateBudgetHintText();
 
-  const hint = document.getElementById("budgetSummaryText");
-  if (hint) {
-    hint.textContent = state.preNeeds.venueBudgetManwon
-      ? `현재 기준: 대관+식대+스드메(390만) 목표 ${Number(state.preNeeds.venueBudgetManwon).toLocaleString()}만 원`
-      : "현재 기준: 예산 제한 없음(체급·조건 기준)";
-  }
   document.querySelectorAll("#budgetPresetRow .choice-chip").forEach(btn => {
     const presetVal = btn.getAttribute("data-budget");
     const isMatch = state.preNeeds.venueBudgetManwon === null
@@ -690,6 +692,19 @@ function handleCustomBudgetInput(value) {
   });
 }
 window.handleCustomBudgetInput = handleCustomBudgetInput;
+
+function handleSdmCostInput(value) {
+  const num = Number(value);
+  if (value === "" || !Number.isFinite(num) || num < 0) {
+    state.preNeeds.sdmCostManwon = DEFAULT_SDM_EXTRA_COST_MANWON;
+  } else {
+    state.preNeeds.sdmCostManwon = Math.round(num);
+  }
+  window.wedigyFilterState = state.preNeeds;
+  saveState();
+  updateBudgetHintText();
+}
+window.handleSdmCostInput = handleSdmCostInput;
 
 function weightSum() { return CATEGORIES.reduce((acc, c) => acc + Number(state.weights[c.key] || 0), 0); }
 function setWeight(key, val) { state.weights[key] = Math.max(0, Math.min(100, Number(val) || 0)); saveState(); render(); }
@@ -709,10 +724,11 @@ function getPreBudgetSummaryText() {
   const dt = PRE_NEEDS.dayType.find(x => x.id === (n.dayType || "sat"));
   if (dt) parts.push(dt.id === "any" ? "요일 상관없음" : `${dt.label} 예식`);
   if (n.venueBudgetManwon) parts.push(`목표 식장예산 약 ${Number(n.venueBudgetManwon).toLocaleString()}만 원`);
+  parts.push(`스드메 ${getSdmCostManwon().toLocaleString()}만 원`);
   return parts.join(" · ");
 }
 
-function evaluateVenueBudgetFit(v, extraCostManwon = DEFAULT_SDM_EXTRA_COST_MANWON) {
+function evaluateVenueBudgetFit(v, extraCostManwon = null) {
   if (!hasValidRentalFee(v)) return 0;
   const budget = Number(state.preNeeds?.venueBudgetManwon || 0);
   if (!budget) return null; // 예산 미선택 시 기존 체급·조건 점수 사용
@@ -725,7 +741,8 @@ function evaluateVenueBudgetFit(v, extraCostManwon = DEFAULT_SDM_EXTRA_COST_MANW
     ? (mealPerPerson * minGuarantee) / 10000
     : 0;
 
-  const estimatedTotalManwon = rental + mealTotalManwon + Number(extraCostManwon || 0);
+  const sdmCost = extraCostManwon !== null ? Number(extraCostManwon) : getSdmCostManwon();
+  const estimatedTotalManwon = rental + mealTotalManwon + sdmCost;
   const ratioPct = (estimatedTotalManwon / budget) * 100;
 
   if (ratioPct <= 85) return 98;
@@ -741,7 +758,7 @@ function evaluateVenueByAI(v) {
   const isHigh = tier.includes("하이엔드") || tier.includes("프리미엄");
   const isValue = tier.includes("실속") || tier.includes("가성비");
 
-  const budgetFit = evaluateVenueBudgetFit(v, DEFAULT_SDM_EXTRA_COST_MANWON);
+  const budgetFit = evaluateVenueBudgetFit(v);
   let rentalFit = budgetFit !== null
     ? budgetFit
     : (n.budgetStyle === "value" ? (isValue ? 96 : (isHigh ? 70 : 85))
@@ -913,6 +930,7 @@ function renderStepPreNeeds() {
   const matchedCount = getFilteredPool().length;
   const n = state.preNeeds || {};
   const selectedBudget = n.venueBudgetManwon ?? null;
+  const selectedSdm = getSdmCostManwon();
 
   const sigunguOptions = currentSido === "전체"
     ? []
@@ -984,8 +1002,8 @@ function renderStepPreNeeds() {
 
       <div class="field">
         <label>
-          6) 예상 식장 비용 (대관료 + 식대)
-          <span class="filter-sub">대관료 + 식대 + 평균 스드메(390만 원) 합산 비중으로 점수화됩니다.</span>
+          6) 예상 식장 비용 (대관료 + 식대 + 스드메)
+          <span class="filter-sub">대관료 + 식대 + 입력한 스드메 금액 합산 비중으로 점수화됩니다.</span>
         </label>
         <div class="pill-grid" id="budgetPresetRow">
           ${BUDGET_PRESETS.map(p => {
@@ -996,20 +1014,31 @@ function renderStepPreNeeds() {
           }).join("")}
         </div>
         <div class="budget-custom-wrap">
-          <label for="customBudgetManwon" style="margin:0;">직접 입력(만원)</label>
+          <label for="customBudgetManwon" style="margin:0;">예산 직접 입력(만원)</label>
           <input
             type="number"
             id="customBudgetManwon"
             min="100"
             step="50"
-            placeholder="예: 1500 (대관+식대 기준)"
+            placeholder="예: 2200"
             value="${selectedBudget !== null ? selectedBudget : ""}"
             oninput="handleCustomBudgetInput(this.value)"
           />
+          <label for="customSdmManwon" style="margin:0 0 0 8px;">스드메 직접 입력(만원)</label>
+          <input
+            type="number"
+            id="customSdmManwon"
+            min="0"
+            step="10"
+            placeholder="기본 390"
+            value="${selectedSdm}"
+            oninput="handleSdmCostInput(this.value)"
+            style="width:130px;"
+          />
           <span class="budget-hint" id="budgetSummaryText">
             ${selectedBudget
-              ? `현재 기준: 대관+식대+스드메(390만) 목표 ${Number(selectedBudget).toLocaleString()}만 원`
-              : "현재 기준: 예산 제한 없음(체급·조건 기준)"}
+              ? `현재 기준: 대관+식대+스드메(${selectedSdm.toLocaleString()}만) 목표 ${Number(selectedBudget).toLocaleString()}만 원`
+              : `현재 기준: 예산 제한 없음 (스드메 ${selectedSdm.toLocaleString()}만 원 기준)`}
           </span>
         </div>
       </div>
@@ -1019,7 +1048,7 @@ function renderStepPreNeeds() {
       </div>
 
       <div class="actions-row">
-        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:'none',diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
+        <button type="button" class="btn" onclick="state.sidoFilter='전체';state.sigunguFilter='전체';state.preNeeds={budgetStyle:'none',hallMoodPref:'none',diningPref:'none',guestScalePref:'none',dayType:'sat',venueBudgetManwon:null,sdmCostManwon:DEFAULT_SDM_EXTRA_COST_MANWON};window.wedigyFilterState=state.preNeeds;saveState();render()">선택 초기화</button>
         <button type="button" class="btn primary" onclick="goStep(1)">중요도 배점하기 →</button>
       </div>
     </div>
